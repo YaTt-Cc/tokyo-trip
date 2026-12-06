@@ -108,25 +108,34 @@ export function parseMinutesFromTransitNote(
     mode = 'taxi';
   }
 
-  // Match the first duration phrase in reading order (excluding bus frequency like "每 10 分鐘一班")
+  // Handle alternatives ("特快 25 分／普通約 1 小時") by taking the first option before "／" or "/"
+  // while summing sequential legs ("搭車 3 分鐘...，再步行約 30 分鐘")!
   const cleaned = note.replace(/每\s*\d+\s*分鐘?一?班/g, '');
-  const durationMatch = cleaned.match(
-    /(?:(\d+(?:\.\d+)?)\s*(?:小時|hr|hour)(?:\s*(\d+)\s*(?:分鐘|分|min)?)?)|(?:(\d+)\s*(?:分鐘|分|min))/i
-  );
-  if (durationMatch) {
-    if (durationMatch[1]) {
-      const hrs = Number.parseFloat(durationMatch[1]);
-      const mins = durationMatch[2] ? Number.parseInt(durationMatch[2], 10) : 0;
-      const total = Math.round(hrs * 60 + mins);
-      if (total > 0 && total <= 600) {
-        return { minutes: total, mode };
-      }
-    } else if (durationMatch[3]) {
-      const mins = Number.parseInt(durationMatch[3], 10);
-      if (mins > 0 && mins <= 360) {
-        return { minutes: mins, mode };
-      }
+  const primaryBranch = cleaned.split(/[／/]/)[0] ?? cleaned;
+
+  const durationRegex =
+    /(?:(\d+(?:\.\d+)?)\s*(?:小時|hr|hour)(?:\s*(\d+)\s*(?:分鐘|分|min)?)?)|(?:(\d+)\s*(?:分鐘|分|min))/gi;
+  let totalMinutes = 0;
+  let matchCount = 0;
+  let m: RegExpExecArray | null;
+  while ((m = durationRegex.exec(primaryBranch)) !== null) {
+    if (m[1]) {
+      const hrs = Number.parseFloat(m[1]);
+      const mins = m[2] ? Number.parseInt(m[2], 10) : 0;
+      totalMinutes += Math.round(hrs * 60 + mins);
+      matchCount++;
+    } else if (m[3]) {
+      totalMinutes += Number.parseInt(m[3], 10);
+      matchCount++;
     }
+  }
+
+  if (matchCount > 0 && totalMinutes > 0 && totalMinutes <= 600) {
+    // If both train/bus and walking appear in a compound note, prefer transit/bus over walk
+    if (matchCount > 1 && mode === 'walk' && /急行|JR|線|鐵道|電車|地鐵|地鉄/i.test(primaryBranch)) {
+      mode = 'transit';
+    }
+    return { minutes: totalMinutes, mode };
   }
 
   return null;
@@ -202,8 +211,31 @@ export function resolveKnownCoords(
         if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
       }
     }
-    const signal = `${input.title} ${input.jpName ?? ''} ${input.mapsQuery ?? ''} ${input.area ?? ''}`;
-    return resolveKnownCoords(signal);
+
+    // Check fields in strict destination-first priority so "A → B" transit cards
+    // resolve to their arrival/destination point B rather than departure A.
+    const extractAfterArrow = (text?: string): string | undefined => {
+      if (!text) return undefined;
+      const parts = text.split(/→|->|➡/);
+      return parts.length > 1 ? parts[parts.length - 1].trim() : undefined;
+    };
+
+    const candidates = [
+      input.mapsQuery,
+      extractAfterArrow(input.jpName),
+      extractAfterArrow(input.title),
+      input.jpName,
+      input.title,
+      extractAfterArrow(input.area),
+      input.area,
+    ];
+
+    for (const candidate of candidates) {
+      if (!candidate?.trim()) continue;
+      const found = resolveKnownCoords(candidate);
+      if (found) return found;
+    }
+    return null;
   }
 
   const trimmed = input.trim();
