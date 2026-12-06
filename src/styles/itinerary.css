@@ -179,6 +179,43 @@
   min-width: 0;
 }
 
+.weather-links-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+
+.weather-ext-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule);
+  background-color: var(--paper);
+  color: var(--indigo);
+  font-size: 11px;
+  font-weight: 600;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.weather-ext-pill:hover {
+  border-color: var(--indigo);
+  background-color: var(--indigo-soft);
+}
+
+.weather-ext-pill--spot {
+  border-color: rgba(196, 62, 38, 0.35);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.weather-ext-pill--spot:hover {
+  border-color: var(--accent);
+}
+
 .weather-summary-line {
   display: flex;
   align-items: baseline;

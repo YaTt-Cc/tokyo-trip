@@ -15,7 +15,7 @@ import {
 import {
   describeWmoCode,
   fetchDayWeather,
-  JMA_LINKS,
+  getTenkiLinksForDay,
   type DayWeatherReport,
 } from '../services/weather';
 
@@ -89,9 +89,11 @@ export function WeatherStrip({ lat, lon, targetDate, locationLabel }: WeatherStr
   }, [lat, lon, targetDate, locationLabel]);
 
   const desc = report ? describeWmoCode(report.weatherCode) : null;
+  const tenkiLinks = getTenkiLinksForDay(targetDate, locationLabel);
+  const primaryTenki = tenkiLinks[0];
 
   return (
-    <section className="weather-box" aria-label="即時天氣與 JMA 雷達">
+    <section className="weather-box" aria-label="即時天氣與 tenki.jp 預報">
       <div className="weather-top">
         <button
           type="button"
@@ -141,17 +143,33 @@ export function WeatherStrip({ lat, lon, targetDate, locationLabel }: WeatherStr
             <RefreshCw size={14} strokeWidth={1.75} className={loading ? 'spin' : ''} />
           </button>
           <a
-            href={JMA_LINKS.radar}
+            href={primaryTenki.url}
             target="_blank"
             rel="noopener noreferrer"
             className="radar-link"
-            title="開啟日本氣象廳 (JMA) 高解像度降水雷達"
+            title={`開啟 tenki.jp：${primaryTenki.label}`}
           >
             <Radar size={13} strokeWidth={1.75} />
-            <span>JMA 雷達</span>
+            <span>tenki.jp</span>
             <ExternalLink size={11} strokeWidth={1.75} />
           </a>
         </div>
+      </div>
+
+      {/* Dedicated tenki.jp 10-day & attraction forecast links */}
+      <div className="weather-links-bar" aria-label="tenki.jp 當日預報連結">
+        {tenkiLinks.map((item) => (
+          <a
+            key={item.url}
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`weather-ext-pill ${item.isSpot ? 'weather-ext-pill--spot' : ''}`}
+          >
+            <span>{item.label}</span>
+            <ExternalLink size={11} strokeWidth={1.75} />
+          </a>
+        ))}
       </div>
 
       {expanded && report && report.hourly.length > 0 && (

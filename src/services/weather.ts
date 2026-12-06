@@ -191,7 +191,85 @@ export async function fetchDayWeather(params: {
   }
 }
 
+export interface TenkiLinkItem {
+  label: string;
+  url: string;
+  isSpot?: boolean;
+}
+
+export const TENKI_DAY_LINKS: Record<string, TenkiLinkItem[]> = {
+  '2026-12-11': [
+    {
+      label: '東京（千代田區）10日預報',
+      url: 'https://tenki.jp/forecast/3/16/4410/13101/10days.html',
+    },
+  ],
+  '2026-12-12': [
+    {
+      label: '大室山登山纜車（景點專用）',
+      url: 'https://tenki.jp/leisure/5/25/168/2535/10days.html',
+      isSpot: true,
+    },
+    {
+      label: '伊豆（伊東市）10日預報',
+      url: 'https://tenki.jp/forecast/5/25/5020/22208/10days.html',
+    },
+  ],
+  '2026-12-13': [
+    {
+      label: '輕井澤（輕井澤町）10日預報',
+      url: 'https://tenki.jp/forecast/3/23/4820/20321/10days.html',
+    },
+  ],
+  '2026-12-14': [
+    {
+      label: '地獄谷野猿公苑（景點專用）',
+      url: 'https://tenki.jp/leisure/3/23/150/4618/10days.html',
+      isSpot: true,
+    },
+    {
+      label: '山之內町（地獄谷區域）',
+      url: 'https://tenki.jp/forecast/3/23/4810/20561/10days.html',
+    },
+  ],
+  '2026-12-15': [
+    {
+      label: '草津溫泉 湯畑（景點專用）',
+      url: 'https://tenki.jp/leisure/3/13/69/16716/10days.html',
+      isSpot: true,
+    },
+    {
+      label: '草津町（區域預報）',
+      url: 'https://tenki.jp/forecast/3/13/4220/10426/10days.html',
+    },
+  ],
+  '2026-12-16': [
+    {
+      label: '東京（千代田區）10日預報',
+      url: 'https://tenki.jp/forecast/3/16/4410/13101/10days.html',
+    },
+  ],
+  '2026-12-17': [
+    {
+      label: '東京（千代田區）10日預報',
+      url: 'https://tenki.jp/forecast/3/16/4410/13101/10days.html',
+    },
+  ],
+};
+
+export function getTenkiLinksForDay(targetDate: string, locationLabel: string): TenkiLinkItem[] {
+  if (TENKI_DAY_LINKS[targetDate]) {
+    return TENKI_DAY_LINKS[targetDate];
+  }
+  const text = locationLabel.toLowerCase();
+  if (/伊東|熱海|伊豆|大室/.test(text)) return TENKI_DAY_LINKS['2026-12-12'];
+  if (/輕井澤|軽井沢/.test(text)) return TENKI_DAY_LINKS['2026-12-13'];
+  if (/長野|地獄谷|山之內/.test(text)) return TENKI_DAY_LINKS['2026-12-14'];
+  if (/草津|湯畑/.test(text)) return TENKI_DAY_LINKS['2026-12-15'];
+  return TENKI_DAY_LINKS['2026-12-11'];
+}
+
 export const JMA_LINKS = {
-  radar: 'https://www.jma.go.jp/bosai/nowcast/',
-  forecast: 'https://www.jma.go.jp/bosai/forecast/',
+  radar: 'https://tenki.jp/radar/',
+  forecast: 'https://tenki.jp/forecast/3/16/4410/13101/10days.html',
 } as const;
