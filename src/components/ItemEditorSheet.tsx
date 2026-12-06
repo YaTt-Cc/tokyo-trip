@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Link2, Sparkles, Trash2, X } from 'lucide-react';
-import type { ItineraryCategory, ItineraryItem } from '../types/trip';
+import type { ItineraryCategory, ItineraryItem, TravelMode } from '../types/trip';
 import { parseGoogleMapsShare } from '../utils/maps';
 
 const CATEGORIES: { value: ItineraryCategory; label: string }[] = [
@@ -40,6 +40,9 @@ export function ItemEditorSheet({
   const [transitNote, setTransitNote] = useState('');
   const [mapsQuery, setMapsQuery] = useState('');
   const [mapsUrl, setMapsUrl] = useState('');
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | undefined>(undefined);
+  const [travelMinutesToNext, setTravelMinutesToNext] = useState('');
+  const [travelModeToNext, setTravelModeToNext] = useState<TravelMode | ''>('');
   const [costJpy, setCostJpy] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -58,6 +61,11 @@ export function ItemEditorSheet({
       setTransitNote(initialItem.transitNote ?? '');
       setMapsQuery(initialItem.mapsQuery ?? '');
       setMapsUrl(initialItem.mapsUrl ?? '');
+      setCoords(initialItem.coords);
+      setTravelMinutesToNext(
+        initialItem.travelMinutesToNext ? String(initialItem.travelMinutesToNext) : ''
+      );
+      setTravelModeToNext(initialItem.travelModeToNext ?? '');
       setCostJpy(initialItem.costJpy ? String(initialItem.costJpy) : '');
       setNotes(initialItem.notes ?? '');
     } else {
@@ -70,6 +78,9 @@ export function ItemEditorSheet({
       setTransitNote('');
       setMapsQuery('');
       setMapsUrl('');
+      setCoords(undefined);
+      setTravelMinutesToNext('');
+      setTravelModeToNext('');
       setCostJpy('');
       setNotes('');
     }
@@ -93,6 +104,9 @@ export function ItemEditorSheet({
     if (parsed.mapsQuery) {
       setMapsQuery(parsed.mapsQuery);
     }
+    if (parsed.coords) {
+      setCoords(parsed.coords);
+    }
     setPasteNotice(
       parsed.title
         ? `已自動拆解地點「${parsed.title}」及地圖連結`
@@ -105,6 +119,7 @@ export function ItemEditorSheet({
     e.preventDefault();
     if (!title.trim()) return;
     const numericCost = Number.parseInt(costJpy, 10);
+    const numericTravel = Number.parseInt(travelMinutesToNext, 10);
 
     onSave({
       id: initialItem?.id ?? `item_${Date.now().toString(36)}`,
@@ -117,6 +132,10 @@ export function ItemEditorSheet({
       transitNote: transitNote.trim() || undefined,
       mapsQuery: mapsQuery.trim() || undefined,
       mapsUrl: mapsUrl.trim() || undefined,
+      coords,
+      travelMinutesToNext:
+        Number.isFinite(numericTravel) && numericTravel > 0 ? numericTravel : undefined,
+      travelModeToNext: travelModeToNext || undefined,
       costJpy: Number.isFinite(numericCost) && numericCost > 0 ? numericCost : undefined,
       notes: notes.trim() || undefined,
     });

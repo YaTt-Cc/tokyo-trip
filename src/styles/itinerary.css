@@ -84,6 +84,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
@@ -511,6 +512,67 @@
 .transit-connector-link:hover {
   color: var(--accent);
   text-decoration: underline;
+}
+
+.transit-connector-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 4px;
+  min-width: 0;
+}
+
+.transit-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--rule-strong);
+  background-color: var(--paper-card);
+  color: var(--ink-2);
+  font-size: 0.72rem;
+  font-weight: 500;
+  max-width: 100%;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.transit-time-pill:hover {
+  border-color: var(--indigo);
+  color: var(--indigo);
+  background-color: var(--indigo-soft);
+}
+
+.transit-time-pill--manual {
+  border-style: solid;
+  border-color: var(--indigo);
+  background-color: var(--indigo-soft);
+  color: var(--indigo);
+}
+
+.transit-maps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule);
+  background-color: var(--paper-card);
+  color: var(--indigo);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.transit-maps-btn:hover {
+  border-color: var(--indigo);
+  background-color: var(--indigo-soft);
 }
 
 /* Smart Paste Box inside Modals */

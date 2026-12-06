@@ -1,0 +1,322 @@
+import type { ItineraryItem, TravelMode } from '../types/trip';
+
+export interface GeoPoint {
+  lat: number;
+  lon: number;
+}
+
+export const TRAVEL_MODE_META: Record<TravelMode, { label: string; shortLabel: string }> = {
+  transit: { label: '電車／鐵路', shortLabel: '搭車' },
+  walk: { label: '步行', shortLabel: '步行' },
+  bus: { label: '巴士', shortLabel: '巴士' },
+  shinkansen: { label: '新幹線／特急', shortLabel: '新幹線' },
+  taxi: { label: '的士', shortLabel: '的士' },
+};
+
+/**
+ * Offline coordinate table covering all key Tokyo, Izu, Atami, Karuizawa,
+ * Takasaki, Nagano, Kusatsu, and Narita spots in this trip.
+ * Enables zero-latency, zero-API-key travel time estimation even offline.
+ */
+const KNOWN_JAPAN_COORDS: { pattern: RegExp; point: GeoPoint; label: string }[] = [
+  // Specific regional & mountain landmarks FIRST (so "舊輕井澤銀座通" / "熱海銀座" never match Tokyo Ginza)
+  // Karuizawa & Takasaki
+  { pattern: /舊輕井澤|旧軽井沢|sawamura.*kyukaruizawa|old\s*karuizawa|tsurutontan|つるとんたん/i, point: { lat: 36.3579, lon: 138.6345 }, label: '舊輕井澤銀座通' },
+  { pattern: /雲場池|kumoba/i, point: { lat: 36.3547, lon: 138.6256 }, label: '雲場池' },
+  { pattern: /星野|hoshino|榆樹|ハルニレ|中輕井澤/i, point: { lat: 36.3586, lon: 138.5877 }, label: '中輕井澤・星野區' },
+  { pattern: /白絲|白糸|shiraito/i, point: { lat: 36.4106, lon: 138.5919 }, label: '白絲瀑布' },
+  { pattern: /王子購物|prince\s*shopping|輕井澤站|軽井沢駅|karuizawa|osobar|輕井澤/i, point: { lat: 36.3426, lon: 138.6352 }, label: '輕井澤站・王子 Outlet' },
+  { pattern: /hotel\s*sun|ホテルサン|高崎|takasaki/i, point: { lat: 36.3229, lon: 139.0127 }, label: '高崎' },
+
+  // Izu & Atami
+  { pattern: /大室山|omuro|ohmuro|仙人掌|shaboten/i, point: { lat: 34.9036, lon: 139.0942 }, label: '大室山・仙人掌公園' },
+  { pattern: /城崎|城ヶ崎|門脇|kadowaki/i, point: { lat: 34.8906, lon: 139.1384 }, label: '城崎海岸' },
+  { pattern: /本家鮪屋|maguroya|伊豆高原|izukogen|izu\s*kogen|hanaakari|花あかり/i, point: { lat: 34.8781, lon: 139.1086 }, label: '伊豆高原' },
+  { pattern: /伊東|ito\s*station|伊東駅/i, point: { lat: 34.9746, lon: 139.0921 }, label: '伊東站' },
+  { pattern: /izunoumi|伊豆の海|熱海|atami|osakana|おさかな食堂/i, point: { lat: 35.0963, lon: 139.0717 }, label: '熱海・熱海銀座' },
+  { pattern: /磯一|perry\s*road|下田/i, point: { lat: 34.6754, lon: 138.9437 }, label: '下田' },
+
+  // Nagano, Snow Monkeys & Kusatsu
+  { pattern: /地獄谷|野猿|雪猴|monkey\s*park|猿座|山之內|山ノ内/i, point: { lat: 36.7326, lon: 138.4622 }, label: '地獄谷野猿公苑' },
+  { pattern: /鏡池|戶隱|戸隠|togakushi|kagami/i, point: { lat: 36.7435, lon: 138.0752 }, label: '戶隱・鏡池' },
+  { pattern: /知豪|チサン|長野站|長野駅|nagano/i, point: { lat: 36.6431, lon: 138.1887 }, label: '長野站' },
+  { pattern: /草津|湯畑|熱乃湯|futabaya|ふたばや|kusatsu|yubatake/i, point: { lat: 36.6207, lon: 138.5961 }, label: '草津溫泉・湯畑' },
+
+  // Mt. Fuji / Kawaguchiko (optional pocket spots)
+  { pattern: /河口湖|kawaguchi|富士山|fuji/i, point: { lat: 35.5015, lon: 138.7689 }, label: '河口湖' },
+
+  // Airports & Narita
+  { pattern: /成田東武|narita\s*tobu/i, point: { lat: 35.7834, lon: 140.3717 }, label: '成田東武機場酒店' },
+  { pattern: /成田山|新勝寺|naritasan|kikuya|菊屋/i, point: { lat: 35.7861, lon: 140.3184 }, label: '成田山表參道' },
+  { pattern: /成田|narita|nrt/i, point: { lat: 35.772, lon: 140.3929 }, label: '成田國際機場' },
+
+  // Tokyo areas & spots
+  { pattern: /almont|アルモント|日本橋小網|人形町|ningyocho|takeshi.*ningyocho/i, point: { lat: 35.6836, lon: 139.7824 }, label: '日本橋・人形町' },
+  { pattern: /晴空塔|skytree|押上|クリスマスマーケット/i, point: { lat: 35.7101, lon: 139.8107 }, label: '東京晴空塔' },
+  { pattern: /traveler|八重洲|yaechika|東京站|東京駅|tokyo\s*station|jr\s*east/i, point: { lat: 35.6812, lon: 139.7671 }, label: '東京站' },
+  { pattern: /onodera|おのでら|表參道|表参道|omotesando|原宿|harajuku/i, point: { lat: 35.6654, lon: 139.7123 }, label: '表參道・原宿' },
+  { pattern: /shibuya|澀谷|渋谷|viron|hinine/i, point: { lat: 35.658, lon: 139.7016 }, label: '澀谷' },
+  { pattern: /gyutan|牛たん|牛舌|shinjuku|新宿/i, point: { lat: 35.6938, lon: 139.7006 }, label: '新宿' },
+  { pattern: /kamo\s*to\s*negi|鴨to葱|上野|ueno|阿美橫/i, point: { lat: 35.7089, lon: 139.7745 }, label: '上野' },
+  { pattern: /淺草|浅草|senso-ji|雷門/i, point: { lat: 35.7148, lon: 139.7967 }, label: '淺草' },
+  { pattern: /銀座|ginza|築地|tsukiji/i, point: { lat: 35.6717, lon: 139.765 }, label: '銀座・築地' },
+  { pattern: /品川|shinagawa/i, point: { lat: 35.6285, lon: 139.7388 }, label: '品川' },
+];
+
+const GEOCODE_CACHE_KEY = 'tokyo_note_geocode_cache_v1';
+
+export function formatDurationZh(minutes: number): string {
+  const safe = Math.max(1, Math.round(minutes));
+  const hrs = Math.floor(safe / 60);
+  const mins = safe % 60;
+  if (hrs === 0) return `${mins} 分鐘`;
+  if (mins === 0) return `${hrs} 小時`;
+  return `${hrs} 小時 ${mins} 分`;
+}
+
+/**
+ * Extracts duration in minutes from natural Cantonese / Chinese transit notes.
+ * Examples:
+ *  - "約 1 小時 36 分" -> 96
+ *  - "特快 25 分／普通約 1 小時" -> 25
+ *  - "步行約 30 分鐘" -> 30
+ *  - "踩單車約 10 分鐘" -> 10
+ */
+export function parseMinutesFromTransitNote(
+  note?: string
+): { minutes: number; mode: TravelMode } | null {
+  if (!note?.trim()) return null;
+
+  let mode: TravelMode = 'transit';
+  if (/新幹線|あさま|はくたか|踊り子|踴子|特急/i.test(note)) {
+    mode = 'shinkansen';
+  } else if (/巴士|bus|接駁車|シャトル/i.test(note)) {
+    mode = 'bus';
+  } else if (/步行|行過去|走路|徒歩|單車/i.test(note)) {
+    mode = 'walk';
+  } else if (/的士|taxi/i.test(note)) {
+    mode = 'taxi';
+  }
+
+  // Match the first duration phrase in reading order (excluding bus frequency like "每 10 分鐘一班")
+  const cleaned = note.replace(/每\s*\d+\s*分鐘?一?班/g, '');
+  const durationMatch = cleaned.match(
+    /(?:(\d+(?:\.\d+)?)\s*(?:小時|hr|hour)(?:\s*(\d+)\s*(?:分鐘|分|min)?)?)|(?:(\d+)\s*(?:分鐘|分|min))/i
+  );
+  if (durationMatch) {
+    if (durationMatch[1]) {
+      const hrs = Number.parseFloat(durationMatch[1]);
+      const mins = durationMatch[2] ? Number.parseInt(durationMatch[2], 10) : 0;
+      const total = Math.round(hrs * 60 + mins);
+      if (total > 0 && total <= 600) {
+        return { minutes: total, mode };
+      }
+    } else if (durationMatch[3]) {
+      const mins = Number.parseInt(durationMatch[3], 10);
+      if (mins > 0 && mins <= 360) {
+        return { minutes: mins, mode };
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Computes straight-line distance in kilometers between two lat/lon points (Haversine).
+ */
+export function haversineKm(a: GeoPoint, b: GeoPoint): number {
+  const R = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLon = Math.sin(dLon / 2);
+  const h = sinLat * sinLat + Math.cos(lat1) * Math.cos(lat2) * sinLon * sinLon;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/**
+ * Japan-calibrated travel duration estimator from straight-line distance.
+ */
+export function estimateTravelBetweenCoords(
+  a: GeoPoint,
+  b: GeoPoint
+): { minutes: number; distanceKm: number; mode: TravelMode } {
+  const distanceKm = haversineKm(a, b);
+  if (distanceKm < 0.08) {
+    return { minutes: 2, distanceKm: Number(distanceKm.toFixed(2)), mode: 'walk' };
+  }
+  if (distanceKm <= 1.2) {
+    const walkMins = Math.max(3, Math.round(((distanceKm * 1.35) / 4.5) * 60));
+    return { minutes: walkMins, distanceKm: Number(distanceKm.toFixed(1)), mode: 'walk' };
+  }
+  if (distanceKm <= 25) {
+    const transitMins = Math.round(10 + ((distanceKm * 1.25) / 28) * 60);
+    return { minutes: transitMins, distanceKm: Number(distanceKm.toFixed(1)), mode: 'transit' };
+  }
+  if (distanceKm <= 90) {
+    const expressMins = Math.round(15 + ((distanceKm * 1.2) / 60) * 60);
+    return { minutes: expressMins, distanceKm: Number(distanceKm.toFixed(1)), mode: 'transit' };
+  }
+  const shinkansenMins = Math.round(20 + ((distanceKm * 1.15) / 120) * 60);
+  return {
+    minutes: shinkansenMins,
+    distanceKm: Number(distanceKm.toFixed(0)),
+    mode: 'shinkansen',
+  };
+}
+
+/**
+ * Resolves offline coordinates for any text/item via explicit coords, Google Maps URL coords,
+ * or the built-in Japan landmark table.
+ */
+export function resolveKnownCoords(
+  input:
+    | string
+    | Pick<ItineraryItem, 'coords' | 'mapsUrl' | 'mapsQuery' | 'jpName' | 'title' | 'area'>
+): GeoPoint | null {
+  if (typeof input !== 'string') {
+    if (input.coords && Number.isFinite(input.coords.lat) && Number.isFinite(input.coords.lon)) {
+      return input.coords;
+    }
+    if (input.mapsUrl) {
+      const m =
+        input.mapsUrl.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ??
+        input.mapsUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (m) {
+        const lat = Number.parseFloat(m[1]);
+        const lon = Number.parseFloat(m[2]);
+        if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lon };
+      }
+    }
+    const signal = `${input.title} ${input.jpName ?? ''} ${input.mapsQuery ?? ''} ${input.area ?? ''}`;
+    return resolveKnownCoords(signal);
+  }
+
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  // Check localStorage geocode cache first
+  const cached = readGeocodeCache()[trimmed.toLowerCase()];
+  if (cached) return cached;
+
+  for (const entry of KNOWN_JAPAN_COORDS) {
+    if (entry.pattern.test(trimmed)) {
+      return entry.point;
+    }
+  }
+  return null;
+}
+
+export interface LegTravelEstimate {
+  minutes: number;
+  mode: TravelMode;
+  source: 'manual' | 'note' | 'coords';
+  distanceKm?: number;
+}
+
+/**
+ * 3-Layer Travel Time Resolver for Stop A -> Stop B:
+ * 1. Manual user override on Stop A (`travelMinutesToNext`)
+ * 2. Parsed duration from Stop B's `transitNote`
+ * 3. Offline coordinate Haversine + Japan transit speed model
+ */
+export function resolveLegEstimate(
+  fromItem: ItineraryItem,
+  toItem: ItineraryItem
+): LegTravelEstimate | null {
+  if (fromItem.travelMinutesToNext && fromItem.travelMinutesToNext > 0) {
+    return {
+      minutes: Math.round(fromItem.travelMinutesToNext),
+      mode: fromItem.travelModeToNext ?? 'transit',
+      source: 'manual',
+    };
+  }
+
+  // Skip cross-country Hong Kong -> Japan flight leg for ground transit heuristic
+  if (/香港|hkg/i.test(`${fromItem.area ?? ''} ${fromItem.title}`) && /成田|東京/i.test(toItem.title)) {
+    return null;
+  }
+
+  const fromNote = parseMinutesFromTransitNote(toItem.transitNote);
+  if (fromNote) {
+    return {
+      minutes: fromNote.minutes,
+      mode: fromItem.travelModeToNext ?? fromNote.mode,
+      source: 'note',
+    };
+  }
+
+  const a = resolveKnownCoords(fromItem);
+  const b = resolveKnownCoords(toItem);
+  if (a && b) {
+    const est = estimateTravelBetweenCoords(a, b);
+    return {
+      minutes: est.minutes,
+      mode: fromItem.travelModeToNext ?? est.mode,
+      source: 'coords',
+      distanceKm: est.distanceKm,
+    };
+  }
+
+  return null;
+}
+
+function readGeocodeCache(): Record<string, GeoPoint> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(GEOCODE_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, GeoPoint>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeGeocodeCache(key: string, point: GeoPoint): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const map = readGeocodeCache();
+    map[key.toLowerCase()] = point;
+    window.localStorage.setItem(GEOCODE_CACHE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore quota
+  }
+}
+
+/**
+ * Free, zero-API-key geocoder for Japan places via OpenStreetMap Nominatim (cached locally).
+ */
+export async function geocodeJapanPlace(
+  query: string,
+  knownPoint?: GeoPoint | null
+): Promise<GeoPoint | null> {
+  if (knownPoint) return knownPoint;
+  const offline = resolveKnownCoords(query);
+  if (offline) return offline;
+
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jp&q=${encodeURIComponent(trimmed)}`;
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as { lat?: string; lon?: string }[];
+    const first = rows[0];
+    if (!first?.lat || !first?.lon) return null;
+    const point = {
+      lat: Number.parseFloat(first.lat),
+      lon: Number.parseFloat(first.lon),
+    };
+    if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return null;
+    writeGeocodeCache(trimmed, point);
+    return point;
+  } catch {
+    return null;
+  }
+}

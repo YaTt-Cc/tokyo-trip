@@ -1,27 +1,38 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   BedDouble,
   Check,
+  Clock,
   Copy,
   Edit3,
+  ExternalLink,
   MapPin,
   Navigation,
   Plus,
-  TrainFront,
 } from 'lucide-react';
 import { HotelEditorSheet } from '../components/HotelEditorSheet';
 import { ItemEditorSheet } from '../components/ItemEditorSheet';
+import {
+  TransitTimeSheet,
+  TravelModeGlyph,
+  type TransitSheetTarget,
+} from '../components/TransitTimeSheet';
 import { WeatherStrip } from '../components/WeatherStrip';
 import { useTrip } from '../context/TripContext';
-import type { ItineraryCategory, ItineraryItem } from '../types/trip';
+import type { ItineraryCategory, ItineraryItem, TravelMode } from '../types/trip';
 import {
   buildPlaceLink,
   buildReturnToHotelUrl,
   buildTransitDirectionsUrl,
   formatDaySummaryText,
 } from '../utils/maps';
+import {
+  formatDurationZh,
+  resolveLegEstimate,
+  TRAVEL_MODE_META,
+} from '../utils/travelTime';
 
 const CATEGORY_META: Record<
   ItineraryCategory,
@@ -42,9 +53,21 @@ export function ItineraryView() {
   const [editingItem, setEditingItem] = useState<ItineraryItem | null>(null);
   const [itemSheetOpen, setItemSheetOpen] = useState(false);
   const [hotelSheetOpen, setHotelSheetOpen] = useState(false);
+  const [transitSheetTarget, setTransitSheetTarget] = useState<TransitSheetTarget>(null);
   const [copiedDay, setCopiedDay] = useState(false);
 
   const currentDay = doc.days.find((d) => d.id === selectedDayId) ?? doc.days[0];
+
+  const { legEstimates, totalTransitMinutes } = useMemo(() => {
+    if (!currentDay) return { legEstimates: [], totalTransitMinutes: 0 };
+    const estimates = currentDay.items.map((item, idx) => {
+      const next = currentDay.items[idx + 1];
+      if (!next || item.category === 'note' || next.category === 'note') return null;
+      return resolveLegEstimate(item, next);
+    });
+    const total = estimates.reduce((acc, est) => acc + (est?.minutes ?? 0), 0);
+    return { legEstimates: estimates, totalTransitMinutes: total };
+  }, [currentDay]);
 
   if (!currentDay) {
     return (
@@ -103,6 +126,21 @@ export function ItineraryView() {
     );
   };
 
+  const handleSaveLeg = (
+    fromItemId: string,
+    patch: { travelMinutesToNext?: number; travelModeToNext?: TravelMode }
+  ) => {
+    setDays((prev) =>
+      prev.map((day) => {
+        if (day.id !== currentDay.id) return day;
+        return {
+          ...day,
+          items: day.items.map((it) => (it.id === fromItemId ? { ...it, ...patch } : it)),
+        };
+      })
+    );
+  };
+
   const handleCopyDay = async () => {
     const text = formatDaySummaryText(currentDay);
     try {
@@ -147,10 +185,20 @@ export function ItineraryView() {
           </h1>
           <div className="day-hero-meta">
             {currentDay.date}（星期{currentDay.weekdayLabel}）· {currentDay.items.length} 個站點
+            {totalTransitMinutes > 0 && ` · 移動約 ${formatDurationZh(totalTransitMinutes)}`}
           </div>
         </div>
 
         <div className="day-hero-actions">
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => setTransitSheetTarget({ kind: 'compare', currentDay })}
+            title="任意揀兩個地點快速估算車程時間"
+          >
+            <Clock size={14} strokeWidth={1.75} />
+            測車程
+          </button>
           <button
             type="button"
             className="btn btn--ghost btn--sm"
@@ -333,25 +381,61 @@ export function ItineraryView() {
                   </div>
                 </article>
 
-                {/* Automatic Station-to-Station Google Maps Transit Connector */}
-                {canRouteNext && nextItem && (
-                  <div className="transit-connector">
-                    <div className="transit-connector-rail" aria-hidden="true">
-                      <TrainFront size={13} strokeWidth={1.75} />
+                {/* Automatic Station-to-Station Travel Time & Google Maps Transit Connector */}
+                {canRouteNext && nextItem && (() => {
+                  const leg = legEstimates[idx] ?? null;
+                  const mode: TravelMode = leg?.mode ?? 'transit';
+                  const isManual = leg?.source === 'manual';
+
+                  return (
+                    <div className="transit-connector">
+                      <div className="transit-connector-rail" aria-hidden="true">
+                        <TravelModeGlyph mode={mode} size={13} />
+                      </div>
+                      <div className="transit-connector-content">
+                        <button
+                          type="button"
+                          className={`transit-time-pill ${isManual ? 'transit-time-pill--manual' : ''}`}
+                          onClick={() =>
+                            setTransitSheetTarget({
+                              kind: 'leg',
+                              fromItem: item,
+                              toItem: nextItem,
+                              autoEstimate: leg,
+                            })
+                          }
+                          title="撳一下微調呢段預計車程時間"
+                        >
+                          <Clock size={11} strokeWidth={1.8} />
+                          {leg ? (
+                            <span>
+                              {TRAVEL_MODE_META[mode].shortLabel}約{' '}
+                              <strong className="mono">{formatDurationZh(leg.minutes)}</strong>
+                              {leg.source === 'coords' && leg.distanceKm !== undefined
+                                ? ` · ${leg.distanceKm}km 估算`
+                                : leg.source === 'note'
+                                ? ' · 備註'
+                                : ''}
+                            </span>
+                          ) : (
+                            <span>設定車程時間</span>
+                          )}
+                        </button>
+
+                        <a
+                          href={buildTransitDirectionsUrl(item, nextItem)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transit-maps-btn"
+                          title={`用 Google Maps 查前往「${nextItem.title}」的實時路線`}
+                        >
+                          <span>路線</span>
+                          <ExternalLink size={10} strokeWidth={1.8} />
+                        </a>
+                      </div>
                     </div>
-                    <a
-                      href={buildTransitDirectionsUrl(item, nextItem)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="transit-connector-link"
-                    >
-                      <span>
-                        站對站交通導航 → {nextItem.title.slice(0, 22)}
-                        {nextItem.title.length > 22 ? '…' : ''}
-                      </span>
-                    </a>
-                  </div>
-                )}
+                  );
+                })()}
               </Fragment>
             );
           })}
@@ -371,6 +455,14 @@ export function ItineraryView() {
         day={currentDay}
         onClose={() => setHotelSheetOpen(false)}
         onSave={handleSaveHotel}
+      />
+
+      <TransitTimeSheet
+        target={transitSheetTarget}
+        days={doc.days}
+        foodSpots={doc.foodSpots}
+        onClose={() => setTransitSheetTarget(null)}
+        onSaveLeg={handleSaveLeg}
       />
     </div>
   );

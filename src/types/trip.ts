@@ -40,6 +40,8 @@ export type ItineraryCategory =
   | 'onsen'
   | 'note';
 
+export type TravelMode = 'transit' | 'walk' | 'bus' | 'shinkansen' | 'taxi';
+
 export interface ItineraryItem {
   id: string;
   time: string; // HH:mm
@@ -51,6 +53,9 @@ export interface ItineraryItem {
   transitNote?: string;
   mapsQuery?: string;
   mapsUrl?: string;
+  coords?: { lat: number; lon: number };
+  travelMinutesToNext?: number;
+  travelModeToNext?: TravelMode;
   notes?: string;
   costJpy?: number;
   isRainBackup?: boolean;
