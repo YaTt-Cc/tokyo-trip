@@ -41,6 +41,7 @@ export function upgradeToLatestSchema(doc: TripDocument): TripDocument {
 
     return {
       ...day,
+      weatherCoords: template.weatherCoords ?? day.weatherCoords,
       hotelName: isPlaceholderHotel ? template.hotelName : day.hotelName,
       hotelAddressJp: day.hotelAddressJp || template.hotelAddressJp,
       hotelMapsUrl: day.hotelMapsUrl || template.hotelMapsUrl,

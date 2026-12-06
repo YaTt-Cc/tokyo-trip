@@ -19,7 +19,7 @@ export interface DayWeatherReport {
   fetchedAt: string;
 }
 
-const CACHE_PREFIX = 'tokyo_note_weather_v1_';
+const CACHE_PREFIX = 'tokyo_note_weather_v2_';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 interface OpenMeteoResponse {
@@ -98,6 +98,9 @@ function extractDayReport(
     });
   }
 
+  const hourlyMaxPrecip = hourly.reduce((max, pt) => Math.max(max, pt.precipProb), 0);
+  const effectivePrecipMax = Math.max(precipProbMax, hourlyMaxPrecip);
+
   return {
     dateUsed,
     isExactTripDate,
@@ -105,7 +108,7 @@ function extractDayReport(
     locationLabel,
     tempMax,
     tempMin,
-    precipProbMax,
+    precipProbMax: effectivePrecipMax,
     weatherCode,
     hourly,
     fetchedAt: new Date().toISOString(),
@@ -161,19 +164,10 @@ export async function fetchDayWeather(params: {
   const baseQuery = `latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo`;
 
   try {
-    // 1. Prefer official Japan Meteorological Agency (JMA) model via Open-Meteo
-    const jmaRes = await fetch(`https://api.open-meteo.com/v1/jma?${baseQuery}`);
-    if (jmaRes.ok) {
-      const jmaData = (await jmaRes.json()) as OpenMeteoResponse;
-      const jmaReport = extractDayReport(jmaData, targetDate, 'JMA', locationLabel);
-      if (jmaReport && jmaReport.isExactTripDate) {
-        writeCache(cacheKey, jmaReport);
-        return jmaReport;
-      }
-    }
-
-    // 2. Extended 16-day Open-Meteo forecast (covers full trip horizon cleanly)
-    const extRes = await fetch(`https://api.open-meteo.com/v1/forecast?${baseQuery}&forecast_days=16`);
+    // Use Open-Meteo best_match (blends JMA + ECMWF) so precipitation_probability is always populated
+    const extRes = await fetch(
+      `https://api.open-meteo.com/v1/forecast?${baseQuery}&forecast_days=16`
+    );
     if (extRes.ok) {
       const extData = (await extRes.json()) as OpenMeteoResponse;
       const extReport = extractDayReport(extData, targetDate, 'Open-Meteo', locationLabel);

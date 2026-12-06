@@ -15,7 +15,7 @@ export {
   createDefaultToolkit,
 };
 
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 export function createConfirmedTokyoDays(): DayPlan[] {
   return [
@@ -25,7 +25,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
       date: '2026-12-11',
       weekdayLabel: '五',
       region: '東京',
-      weatherCoords: { lat: 35.6812, lon: 139.7671, label: '東京・日本橋' },
+      weatherCoords: { lat: 35.6812, lon: 139.7671, label: '東京・千代田' },
       hotelName: 'Almont Inn Nihombashi（アルモントイン東京日本橋）',
       hotelAddressJp: '〒103-0016 東京都中央区日本橋小網町4-6',
       hotelMapsUrl:
@@ -251,7 +251,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
       date: '2026-12-14',
       weekdayLabel: '一',
       region: '高崎 → 長野',
-      weatherCoords: { lat: 36.6485, lon: 138.1942, label: '長野・地獄谷' },
+      weatherCoords: { lat: 36.7326, lon: 138.4622, label: '山之內・地獄谷' },
       hotelName: '長野知豪酒店（チサン グランド 長野）',
       hotelAddressJp: '〒380-0823 長野県長野市南千歳2-17-1',
       hotelMapsUrl:
@@ -371,7 +371,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
       date: '2026-12-16',
       weekdayLabel: '三',
       region: '草津 → 東京 → 成田',
-      weatherCoords: { lat: 35.772, lon: 140.3929, label: '東京・成田' },
+      weatherCoords: { lat: 35.6812, lon: 139.7671, label: '東京・千代田' },
       hotelName: '成田東武機場酒店（成田東武ホテルエアポート）',
       hotelAddressJp: '〒286-0106 千葉県成田市取香320-1',
       hotelMapsUrl:
