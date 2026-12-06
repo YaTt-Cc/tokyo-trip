@@ -228,7 +228,7 @@ export function ItemEditorSheet({
 
           <div className="field-group">
             <label className="field-label" htmlFor="ed-title">
-              站點／活動名稱 *
+              站點／活動名稱 *（建議 1 張卡只放 1 個地點，車程估算最準確）
             </label>
             <input
               id="ed-title"

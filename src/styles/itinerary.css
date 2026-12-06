@@ -533,6 +533,14 @@
   min-width: 0;
 }
 
+.transit-bridge-route {
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .transit-bridge-note {
   font-size: 0.72rem;
   color: var(--indigo);

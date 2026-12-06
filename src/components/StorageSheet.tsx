@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTrip } from '../context/TripContext';
+import { createConfirmedTokyoDays } from '../data/defaultTrip';
 import {
   buildShareableTripUrl,
   parseFirebaseConfigInput,
@@ -41,6 +42,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
     changeRoomId,
     activeTravelerId,
     setActiveTravelerId,
+    setDays,
     updateMeta,
     exportBackupJson,
     importBackupJson,
@@ -54,6 +56,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmSplitDays, setConfirmSplitDays] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -163,6 +166,17 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleApplySplitItinerary = () => {
+    if (!confirmSplitDays) {
+      setConfirmSplitDays(true);
+      return;
+    }
+    setDays(createConfirmedTokyoDays());
+    setConfirmSplitDays(false);
+    setErrorMsg(null);
+    setFeedback('已套用「一卡一點」拆分版 7 日行程並同步上雲端（原有公數、預算、美食、手信、待辦全部保留）！');
   };
 
   const handleReset = () => {
@@ -471,11 +485,20 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
 
               <button
                 type="button"
+                className={`btn ${confirmSplitDays ? 'btn--primary' : 'btn--outline'}`}
+                onClick={handleApplySplitItinerary}
+              >
+                <RotateCcw size={15} strokeWidth={1.75} />
+                {confirmSplitDays ? '再按一次確認套用單點行程' : '只更新 7 日單點行程'}
+              </button>
+
+              <button
+                type="button"
                 className={`btn ${confirmReset ? 'btn--primary' : 'btn--ghost'}`}
                 onClick={handleReset}
               >
                 <RotateCcw size={15} strokeWidth={1.75} />
-                {confirmReset ? '再按一次確認重設' : '重設資料'}
+                {confirmReset ? '再按一次確認重設' : '重設全部資料'}
               </button>
             </div>
           </section>

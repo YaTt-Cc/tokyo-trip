@@ -27,6 +27,7 @@ import {
   buildReturnToHotelUrl,
   buildTransitDirectionsUrl,
   formatDaySummaryText,
+  resolveLocationQuery,
 } from '../utils/maps';
 import {
   autoEstimateMissingLegs,
@@ -439,6 +440,9 @@ export function ItineraryView() {
                         <span className="transit-rail-line" />
                       </div>
                       <div className="transit-bridge">
+                        <div className="transit-bridge-route">
+                          {resolveLocationQuery(item)} → {resolveLocationQuery(nextItem)}
+                        </div>
                         <div className="transit-connector-content">
                           <button
                             type="button"
