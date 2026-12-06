@@ -1,0 +1,20 @@
+{
+  "name": "東京手帖 · Tokyo Travel Note",
+  "short_name": "東京手帖",
+  "description": "日系雜誌風東京旅遊手帖：行程時間軸、美食口袋庫、公數分帳、手信清單與指差百寶袋",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F6F3EC",
+  "background_color": "#F6F3EC",
+  "lang": "zh-Hant-HK",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

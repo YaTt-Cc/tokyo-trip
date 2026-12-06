@@ -1,0 +1,270 @@
+/* ==========================================================================
+   Phase 5 · Travel Toolkit (Flights, Stays, Taxi Cards, Pointing Phrases)
+   ========================================================================== */
+
+.toolkit-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  background-color: var(--paper-card);
+}
+
+.toolkit-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+  border-right: 1px solid var(--rule);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.toolkit-tab-btn:last-child {
+  border-right: none;
+}
+
+.toolkit-tab-btn--active {
+  background-color: var(--ink);
+  color: var(--paper-card);
+}
+
+/* Boarding-Pass Style Flight Card */
+.flight-card {
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--indigo);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+.flight-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px dashed var(--rule);
+}
+
+.flight-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.flight-airport {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.flight-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 3px;
+}
+
+.flight-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink-muted);
+  font-size: 11px;
+  gap: 2px;
+}
+
+.flight-note {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule-subtle);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+/* Taxi Card List */
+.taxi-card {
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+.taxi-card-jp {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.taxi-card-addr {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.taxi-card-sub {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+/* Phrase Card List */
+.phrase-card {
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.phrase-card-zh {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.phrase-card-jp {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.phrase-card-romaji {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* Quick Links Grid */
+.utility-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.utility-link-row:hover {
+  border-color: var(--ink);
+}
+
+/* Fullscreen High-Contrast Display Overlay (for Drivers & Shop Staff) */
+.fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: #141311;
+  color: #fbf9f4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--space-5) + env(safe-area-inset-top, 0px))
+    var(--space-5)
+    calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  animation: fadeIn var(--dur-fast) var(--ease-out);
+}
+
+.fullscreen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.fullscreen-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(251, 249, 244, 0.25);
+  font-size: var(--text-xs);
+  color: #e6dfd1;
+}
+
+.fullscreen-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background-color: #fbf9f4;
+  color: #1b1917;
+  border-radius: var(--radius-md);
+  border: 2px solid #d8d0c1;
+  padding: var(--space-6) var(--space-5);
+  margin: var(--space-4) 0;
+  overflow-y: auto;
+}
+
+.fullscreen-polite {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-4);
+}
+
+.fullscreen-jp-main {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 7.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.38;
+  color: #141311;
+  word-break: break-word;
+}
+
+.fullscreen-addr {
+  margin-top: var(--space-4);
+  font-size: clamp(1.125rem, 4.5vw, 1.45rem);
+  font-weight: 600;
+  color: #1f3e58;
+  line-height: 1.5;
+}
+
+.fullscreen-meta {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.fullscreen-zh-ref {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--rule);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.fullscreen-footer {
+  display: flex;
+  gap: var(--space-2);
+}

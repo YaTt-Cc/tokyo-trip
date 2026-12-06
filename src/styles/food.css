@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Phase 3: Food Pocket, Voting & Rain Backup Pool
+   ========================================================================== */
+
+.voter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 9px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule);
+  background-color: var(--paper-card);
+  margin-bottom: var(--space-4);
+}
+
+.voter-bar-label {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.voter-switch {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* Segmented Pool Tabs */
+.pool-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  margin-bottom: var(--space-3);
+  scrollbar-width: none;
+}
+
+.pool-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pool-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule);
+  background-color: var(--paper-card);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.pool-tab:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.pool-tab--active {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-card);
+}
+
+.pool-tab-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+/* Search + Multi-Filter Controls */
+.filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-4);
+}
+
+.search-wrap {
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  padding-left: 34px;
+}
+
+.filter-select-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+}
+
+.filter-select {
+  padding: 7px 9px;
+  font-size: var(--text-xs);
+}
+
+/* Food Spot Editorial Row */
+.food-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.food-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.food-row-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.food-row-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.food-name {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.food-jp {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+
+/* Vote Button */
+.vote-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule);
+  background-color: var(--paper-card);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.vote-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.vote-btn--voted {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-card);
+}
+
+.vote-btn--voted:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--paper-card);
+}
+
+.food-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.food-notes {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  line-height: 1.48;
+}
+
+.food-voters-line {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.food-actions {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.food-actions-left,
+.food-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Toggle Check Row inside Editor */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  background-color: var(--paper-card);
+  cursor: pointer;
+}
+
+.toggle-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--indigo);
+  cursor: pointer;
+}
+
+/* Import Preview List */
+.import-preview {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  background-color: var(--paper-card);
+}
+
+.import-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule-subtle);
+  font-size: var(--text-xs);
+}
+
+.import-preview-row:last-child {
+  border-bottom: none;
+}
+
+.preset-time-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

@@ -1,0 +1,76 @@
+/* ==========================================================================
+   東京手帖 · Japanese Editorial Magazine Design Tokens
+   ========================================================================== */
+
+:root {
+  /* Paper & Ink Palette */
+  --paper: #f6f3ec;
+  --paper-card: #fbf9f4;
+  --paper-tint: #ede8dd;
+  --paper-desk: #e6dfd1;
+
+  --ink: #1b1917;
+  --ink-2: #524c44;
+  --ink-muted: #6e665b;
+
+  --rule: #d8d0c1;
+  --rule-subtle: #e7e1d5;
+  --rule-strong: #1b1917;
+
+  /* Editorial Semantic Accents */
+  --accent: #c43e26;
+  --accent-hover: #a9321d;
+  --accent-soft: #f6e3dd;
+
+  --indigo: #1f3e58;
+  --indigo-soft: #e1eaf1;
+
+  --pine: #285943;
+  --pine-soft: #dfece5;
+
+  --ochre: #9a5d12;
+  --ochre-soft: #f5e9d6;
+
+  /* Typography */
+  --font-serif: 'Shippori Mincho', 'Noto Serif TC', 'Hiragino Mincho ProN', Georgia, serif;
+  --font-sans: 'Noto Sans TC', 'Hiragino Sans', 'PingFang HK', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.84375rem;   /* 13.5px */
+  --text-base: 0.9375rem;  /* 15px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: 1.75rem;     /* 28px */
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Radii (crisp editorial corners, never overly bubbly) */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  /* Elevation (used sparingly for drawers/sheets only) */
+  --shadow-sheet: 0 -10px 32px rgba(27, 25, 23, 0.14);
+  --shadow-frame: 0 18px 48px rgba(27, 25, 23, 0.08);
+
+  /* Layout Metrics */
+  --shell-max-width: 480px;
+  --header-height: 60px;
+  --tabbar-height: 64px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+}

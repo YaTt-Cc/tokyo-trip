@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Passwordless private room documents: /trips/{roomId}
+    // Keep roomId unguessable (e.g. tokyo-2026-ziyan-9k2m) and never store passport numbers.
+    match /trips/{roomId} {
+      allow read: if roomId.size() >= 8;
+      allow create, update: if roomId.size() >= 8
+        && request.resource.data.keys().hasAll(['schemaVersion', 'updatedAt', 'meta', 'days'])
+        && request.resource.data.days is list
+        && request.resource.data.days.size() <= 30;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

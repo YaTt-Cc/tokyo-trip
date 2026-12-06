@@ -1,0 +1,303 @@
+/* ==========================================================================
+   Phase 4: Expense Split Ledger & Live FX / 10% Tax-Free Calculator
+   ========================================================================== */
+
+/* Two-mode Editorial Segment Switch */
+.mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+}
+
+.mode-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background-color: var(--paper-card);
+  color: var(--ink-2);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.mode-switch-btn + .mode-switch-btn {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.mode-switch-btn--active {
+  background-color: var(--ink);
+  color: var(--paper-card);
+}
+
+/* Settlement Result Box */
+.settlement-box {
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.settlement-transfer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule-subtle);
+}
+
+.settlement-transfer-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.settlement-names {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: var(--text-base);
+}
+
+.settlement-amount {
+  text-align: right;
+}
+
+.settlement-jpy {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.settlement-hkd {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* Balance Mini Row */
+.balance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: var(--space-3);
+}
+
+.balance-pill {
+  padding: 9px 11px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  background-color: var(--paper);
+}
+
+.balance-pill-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.balance-pill-net {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.balance-pill-net--pos {
+  color: var(--pine);
+}
+
+.balance-pill-net--neg {
+  color: var(--accent);
+}
+
+.balance-pill-sub {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+/* Category Spend Distribution Strip */
+.cat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+
+/* Expense Ledger Rows */
+.ledger-list {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.ledger-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.ledger-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ledger-title {
+  font-weight: 600;
+  font-size: var(--text-base);
+  color: var(--ink);
+}
+
+.ledger-meta {
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.ledger-right {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.ledger-jpy {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ledger-hkd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+/* FX Rate & Tax-Free Calculator */
+.fx-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 11px 13px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper-card);
+  margin-bottom: var(--space-4);
+}
+
+.fx-rate-big {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.fx-rate-sub {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+
+.calc-input-box {
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+.calc-amount-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 2px solid var(--rule-strong);
+  padding-bottom: 6px;
+}
+
+.calc-currency-prefix {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.calc-amount-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.85rem;
+  font-weight: 500;
+  color: var(--ink);
+  padding: 0;
+}
+
+.calc-amount-input:focus {
+  outline: none;
+}
+
+.calc-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  margin-top: var(--space-4);
+}
+
+.calc-result-cell {
+  padding: 12px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--paper-card);
+}
+
+.calc-result-cell--highlight {
+  background-color: var(--pine-soft);
+}
+
+.calc-result-label {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  display: block;
+}
+
+.calc-result-jpy {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--ink);
+  display: block;
+}
+
+.calc-result-hkd {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  display: block;
+}
