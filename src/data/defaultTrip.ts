@@ -1,21 +1,25 @@
 import type { DayPlan, TripDocument } from '../types/trip';
 import {
+  createDefaultBudget,
   createDefaultFoodSpots,
   createDefaultPhraseCards,
   createDefaultSouvenirs,
   createDefaultTaxiCards,
+  createDefaultTodos,
   createDefaultToolkit,
 } from './csvTripSeeds';
 
 export {
+  createDefaultBudget,
   createDefaultFoodSpots,
   createDefaultPhraseCards,
   createDefaultSouvenirs,
   createDefaultTaxiCards,
+  createDefaultTodos,
   createDefaultToolkit,
 };
 
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 export function createConfirmedTokyoDays(): DayPlan[] {
   return [
@@ -479,6 +483,8 @@ export function createDefaultTripDocument(): TripDocument {
     foodSpots: createDefaultFoodSpots(),
     expenses: [],
     souvenirs: createDefaultSouvenirs(),
+    budget: createDefaultBudget(),
+    todos: createDefaultTodos(),
     toolkit: createDefaultToolkit(),
   };
 }

@@ -3,7 +3,9 @@ import type {
   PhraseCard,
   SouvenirItem,
   TaxiCard,
+  TodoItem,
   ToolkitData,
+  TripBudget,
 } from '../types/trip';
 
 export function createDefaultFoodSpots(): FoodSpot[] {
@@ -559,6 +561,107 @@ export function createDefaultPhraseCards(): PhraseCard[] {
       zhLabel: '唔好意思，我唔識日文，可否用翻譯機？',
       jpText: 'すみません、日本語がわかりません。翻訳アプリを使ってもいいですか？',
       romaji: 'Sumimasen, Nihongo ga wakarimasen. Hon’yaku apuri o tsukatte mo ii desu ka?',
+    },
+  ];
+}
+
+export function createDefaultBudget(): TripBudget {
+  return {
+    totalTripBudgetJpy: 0,
+    defaultDailyBudgetJpy: 0,
+    dailyOverridesJpy: {},
+    inputCurrency: 'jpy',
+  };
+}
+
+export function createDefaultTodos(): TodoItem[] {
+  return [
+    {
+      id: 'todo-vjw',
+      title: '填寫 Visit Japan Web 並截圖入境／海關 QR Code',
+      stage: 'booking',
+      assignee: 'both',
+      dueDate: '2026-12-09',
+      done: false,
+      notes: '每人各自截圖存手機相簿，落機無網都即刻用到',
+    },
+    {
+      id: 'todo-gyutan',
+      title: '再確認 Day 6 19:00 新宿牛たんの檸檬預約',
+      stage: 'booking',
+      assignee: 'me',
+      dueDate: '2026-12-10',
+      done: false,
+      notes: '留意取消條款與遲到時限',
+    },
+    {
+      id: 'todo-esim',
+      title: '買定日本 eSIM／開通漫遊＋增值 Apple Pay Suica',
+      stage: 'before',
+      assignee: 'both',
+      dueDate: '2026-12-09',
+      done: false,
+      notes: '建議各自開通，方便行街分開聯絡及導航',
+    },
+    {
+      id: 'todo-cash',
+      title: '唱定當地日圓現金（大室山／溫泉街／小店用）',
+      stage: 'before',
+      assignee: 'both',
+      dueDate: '2026-12-10',
+      done: false,
+      notes: '順手喺「預算滾存」填好現金預算金額',
+    },
+    {
+      id: 'todo-insurance',
+      title: '購買旅遊保險（涵蓋雪地活動及班機延誤）',
+      stage: 'before',
+      assignee: 'both',
+      dueDate: '2026-12-08',
+      done: false,
+    },
+    {
+      id: 'todo-passport',
+      title: '帶護照正本（辦理免稅必須出示正本）',
+      stage: 'packing',
+      assignee: 'both',
+      dueDate: '2026-12-10',
+      done: false,
+    },
+    {
+      id: 'todo-snow-boots',
+      title: '防滑保暖鞋＋暖包＋頸巾手套（地獄谷雪猴山路＆草津）',
+      stage: 'packing',
+      assignee: 'both',
+      dueDate: '2026-12-10',
+      done: false,
+      notes: '地獄谷步道冬天有機會結冰，防滑鞋底好重要',
+    },
+    {
+      id: 'todo-powerbank',
+      title: '尿袋、充電線及日本兩腳插頭',
+      stage: 'packing',
+      assignee: 'both',
+      dueDate: '2026-12-10',
+      done: false,
+      notes: '尿袋必須跟身手提上機，不可寄艙',
+    },
+    {
+      id: 'todo-jrpass',
+      title: 'Day 1 東京站 21:00 前換領 JR Pass 並劃翌日指定席',
+      stage: 'during',
+      assignee: 'both',
+      dueDate: '2026-12-11',
+      done: false,
+      notes: '一次過劃好踴子號及北陸新幹線座位',
+    },
+    {
+      id: 'todo-meteor',
+      title: 'Day 4 晚喺長野睇雙子座流星雨極大期',
+      stage: 'during',
+      assignee: 'both',
+      dueDate: '2026-12-14',
+      done: false,
     },
   ];
 }

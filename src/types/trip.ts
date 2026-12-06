@@ -107,6 +107,25 @@ export interface SouvenirItem {
   notes?: string;
 }
 
+export type TodoStage = 'before' | 'booking' | 'packing' | 'during';
+
+export interface TodoItem {
+  id: string;
+  title: string;
+  stage: TodoStage;
+  assignee?: string; // 'both' | traveler ID
+  dueDate?: string; // YYYY-MM-DD
+  done: boolean;
+  notes?: string;
+}
+
+export interface TripBudget {
+  totalTripBudgetJpy: number;
+  defaultDailyBudgetJpy: number;
+  dailyOverridesJpy: Record<string, number>; // keyed by DayPlan.date (YYYY-MM-DD)
+  inputCurrency?: 'jpy' | 'hkd';
+}
+
 export interface TaxiCard {
   id: string;
   label: string;
@@ -152,5 +171,7 @@ export interface TripDocument {
   foodSpots: FoodSpot[];
   expenses: ExpenseItem[];
   souvenirs: SouvenirItem[];
+  budget?: TripBudget;
+  todos?: TodoItem[];
   toolkit: ToolkitData;
 }

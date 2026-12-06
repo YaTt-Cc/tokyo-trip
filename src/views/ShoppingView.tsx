@@ -1,25 +1,30 @@
 import { useMemo, useState } from 'react';
 import {
   Check,
+  ClipboardCheck,
   Edit3,
   Gift,
   Plus,
   Receipt,
   Search,
+  ShoppingBag,
   Store,
   Users,
 } from 'lucide-react';
 import { SouvenirEditorSheet } from '../components/SouvenirEditorSheet';
+import { TodoPanel } from '../components/TodoPanel';
 import { useTrip } from '../context/TripContext';
 import type { SouvenirItem } from '../types/trip';
 import { formatHkd, formatJpy } from '../utils/finance';
 
+type ChecklistMode = 'todo' | 'tobuy';
 type StatusFilter = 'all' | 'pending' | 'bought';
 type GroupMode = 'recipient' | 'shop';
 
 export function ShoppingView() {
   const { doc, activeTravelerId, setSouvenirs, setExpenses } = useTrip();
 
+  const [listMode, setListMode] = useState<ChecklistMode>('todo');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [groupMode, setGroupMode] = useState<GroupMode>('recipient');
   const [search, setSearch] = useState('');
@@ -120,26 +125,57 @@ export function ShoppingView() {
     showToast(`已將 ${formatJpy(item.budgetJpy)} 記入公數並標記為已買`);
   };
 
+  const pendingTodosCount = (doc.todos ?? []).filter((t) => !t.done).length;
+  const pendingBuyCount = doc.souvenirs.filter((s) => !s.bought).length;
+
   return (
     <div className="stack-md">
       {/* Editorial Header */}
       <header className="page-head">
         <div className="page-head-row">
-          <h1 className="page-title">手信清單</h1>
-          <span className="page-jp">土産・買物</span>
+          <h1 className="page-title">行前與購物清單</h1>
+          <span className="page-jp">支度・土産</span>
         </div>
         <p className="page-lead">
-          按送禮對象或店舖分類整理東京、輕井澤、草津同機場免稅店手信，買齊即剔除。
+          一頁管晒「待辦 To-Do」（簽證、預約、打包）同「手信 To-Buy」（藥妝、伴手禮），二人即時同步。
         </p>
       </header>
 
-      {/* Toast Feedback */}
-      {toast && (
-        <div className="notice-strip notice-strip--pine" role="status">
-          <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
-          <span>{toast}</span>
-        </div>
-      )}
+      {/* 2-Tab Checklist Switcher */}
+      <div className="mode-switch" role="tablist" aria-label="切換待辦清單或手信清單" style={{ marginBottom: 0 }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={listMode === 'todo'}
+          className={`mode-switch-btn ${listMode === 'todo' ? 'mode-switch-btn--active' : ''}`}
+          onClick={() => setListMode('todo')}
+        >
+          <ClipboardCheck size={15} strokeWidth={1.75} />
+          待辦 To-Do ({pendingTodosCount})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={listMode === 'tobuy'}
+          className={`mode-switch-btn ${listMode === 'tobuy' ? 'mode-switch-btn--active' : ''}`}
+          onClick={() => setListMode('tobuy')}
+        >
+          <ShoppingBag size={15} strokeWidth={1.75} />
+          手信 To-Buy ({pendingBuyCount})
+        </button>
+      </div>
+
+      {listMode === 'todo' ? (
+        <TodoPanel />
+      ) : (
+        <div className="stack-md">
+          {/* Toast Feedback */}
+          {toast && (
+            <div className="notice-strip notice-strip--pine" role="status">
+              <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{toast}</span>
+            </div>
+          )}
 
       {/* Colophon Summary Grid */}
       <section className="stack-sm" aria-label="購物進度與預算統計">
@@ -344,6 +380,8 @@ export function ShoppingView() {
         onSave={handleSave}
         onDelete={handleDelete}
       />
+        </div>
+      )}
     </div>
   );
 }

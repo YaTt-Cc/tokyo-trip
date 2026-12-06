@@ -1,7 +1,7 @@
 import {
   BookOpen,
+  ClipboardCheck,
   Compass,
-  ShoppingBag,
   UtensilsCrossed,
   Wallet,
   type LucideIcon,
@@ -17,8 +17,8 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: 'itinerary', label: '行程', icon: Compass },
   { id: 'food', label: '美食', icon: UtensilsCrossed },
-  { id: 'split', label: '公數', icon: Wallet },
-  { id: 'shopping', label: '手信', icon: ShoppingBag },
+  { id: 'split', label: '預算數', icon: Wallet },
+  { id: 'shopping', label: '清單', icon: ClipboardCheck },
   { id: 'toolkit', label: '百寶袋', icon: BookOpen },
 ];
 

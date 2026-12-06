@@ -4,6 +4,7 @@ import {
   Calculator,
   Check,
   CheckCircle2,
+  Coins,
   Copy,
   Edit3,
   Plus,
@@ -11,7 +12,10 @@ import {
   RefreshCw,
   Wallet,
 } from 'lucide-react';
+import { BudgetEditorSheet } from '../components/BudgetEditorSheet';
+import { BudgetPanel } from '../components/BudgetPanel';
 import { ExpenseEditorSheet } from '../components/ExpenseEditorSheet';
+import { createDefaultBudget } from '../data/defaultTrip';
 import { useTrip } from '../context/TripContext';
 import {
   fetchLiveJpyToHkdRate,
@@ -28,12 +32,12 @@ import {
   formatSettlementReport,
 } from '../utils/finance';
 
-type SplitMode = 'ledger' | 'calculator';
+type SplitMode = 'ledger' | 'budget' | 'calculator';
 
 const PRESET_JPY = [1000, 3000, 5500, 10000, 30000];
 
 export function SplitView() {
-  const { doc, activeTravelerId, setExpenses, updateMeta } = useTrip();
+  const { doc, activeTravelerId, setExpenses, setBudget, updateMeta } = useTrip();
 
   const [mode, setMode] = useState<SplitMode>('ledger');
   const [catFilter, setCatFilter] = useState<string>('all');
@@ -43,6 +47,8 @@ export function SplitView() {
   const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null);
   const [prefillJpy, setPrefillJpy] = useState<number | undefined>(undefined);
   const [prefillTaxFree, setPrefillTaxFree] = useState<boolean>(false);
+  const [prefillDate, setPrefillDate] = useState<string | undefined>(undefined);
+  const [budgetEditorOpen, setBudgetEditorOpen] = useState(false);
 
   // FX rate state
   const [fxInfo, setFxInfo] = useState<FxRateResult | null>(() => readCachedFxRate());
@@ -171,19 +177,20 @@ export function SplitView() {
     [effectiveJpy, inputIsTaxIncluded, taxRatePercent, rate]
   );
 
-  const defaultExpenseDate = doc.meta.startDate || new Date().toISOString().slice(0, 10);
+  const defaultExpenseDate = prefillDate || doc.meta.startDate || new Date().toISOString().slice(0, 10);
+  const activeBudget = doc.budget ?? createDefaultBudget();
 
   return (
     <div className="view-frame">
       <div className="page-head">
         <div className="page-head-row">
-          <h1 className="page-title">公數與換算</h1>
-          <span className="page-jp">会計・免税</span>
+          <h1 className="page-title">公數與預算</h1>
+          <span className="page-jp">会計・予算</span>
         </div>
       </div>
 
-      {/* Mode Toggle */}
-      <div className="mode-switch" role="tablist" aria-label="切換公數或免稅計算機">
+      {/* Mode Toggle (3 Tabs) */}
+      <div className="mode-switch mode-switch--3" role="tablist" aria-label="切換公數、預算或免稅計算機">
         <button
           type="button"
           role="tab"
@@ -191,8 +198,18 @@ export function SplitView() {
           className={`mode-switch-btn ${mode === 'ledger' ? 'mode-switch-btn--active' : ''}`}
           onClick={() => setMode('ledger')}
         >
-          <Wallet size={15} strokeWidth={1.75} />
-          公數分帳 ({doc.expenses.length})
+          <Wallet size={14} strokeWidth={1.75} />
+          公數 ({doc.expenses.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'budget'}
+          className={`mode-switch-btn ${mode === 'budget' ? 'mode-switch-btn--active' : ''}`}
+          onClick={() => setMode('budget')}
+        >
+          <Coins size={14} strokeWidth={1.75} />
+          預算滾存
         </button>
         <button
           type="button"
@@ -201,10 +218,30 @@ export function SplitView() {
           className={`mode-switch-btn ${mode === 'calculator' ? 'mode-switch-btn--active' : ''}`}
           onClick={() => setMode('calculator')}
         >
-          <Calculator size={15} strokeWidth={1.75} />
-          匯率 & 10% 免稅機
+          <Calculator size={14} strokeWidth={1.75} />
+          免稅換算
         </button>
       </div>
+
+      {/* ================================================================
+          MODE 2: TRIP & DAILY AUTO-ROLLOVER BUDGET
+         ================================================================ */}
+      {mode === 'budget' && (
+        <BudgetPanel
+          days={doc.days}
+          expenses={doc.expenses}
+          budget={activeBudget}
+          rate={rate}
+          onOpenEditor={() => setBudgetEditorOpen(true)}
+          onQuickAddExpense={(date) => {
+            setEditingExpense(null);
+            setPrefillJpy(undefined);
+            setPrefillTaxFree(false);
+            setPrefillDate(date);
+            setSheetOpen(true);
+          }}
+        />
+      )}
 
       {/* ================================================================
           MODE 1: EXPENSE LEDGER & AUTO-SETTLEMENT
@@ -645,9 +682,21 @@ export function SplitView() {
         defaultPayerId={activeTravelerId}
         defaultDate={defaultExpenseDate}
         jpyToHkdRate={rate}
-        onClose={() => setSheetOpen(false)}
+        onClose={() => {
+          setSheetOpen(false);
+          setPrefillDate(undefined);
+        }}
         onSave={handleSaveExpense}
         onDelete={handleDeleteExpense}
+      />
+
+      <BudgetEditorSheet
+        open={budgetEditorOpen}
+        budget={activeBudget}
+        days={doc.days}
+        jpyToHkdRate={rate}
+        onClose={() => setBudgetEditorOpen(false)}
+        onSave={(next) => setBudget(next)}
       />
     </div>
   );

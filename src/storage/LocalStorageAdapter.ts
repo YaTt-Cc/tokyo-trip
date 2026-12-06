@@ -1,9 +1,11 @@
 import {
   createConfirmedTokyoDays,
+  createDefaultBudget,
   createDefaultFoodSpots,
   createDefaultPhraseCards,
   createDefaultSouvenirs,
   createDefaultTaxiCards,
+  createDefaultTodos,
   createDefaultToolkit,
   createDefaultTripDocument,
   CURRENT_SCHEMA_VERSION,
@@ -82,6 +84,9 @@ export function upgradeToLatestSchema(doc: TripDocument): TripDocument {
     doc.toolkit.phraseCards.length > 0 ? doc.toolkit.phraseCards : createDefaultPhraseCards();
   const mergedSouvenirs =
     doc.souvenirs.length > 0 ? doc.souvenirs : createDefaultSouvenirs();
+  const mergedBudget = doc.budget ?? createDefaultBudget();
+  const mergedTodos =
+    Array.isArray(doc.todos) && doc.todos.length > 0 ? doc.todos : createDefaultTodos();
 
   return {
     ...doc,
@@ -89,6 +94,8 @@ export function upgradeToLatestSchema(doc: TripDocument): TripDocument {
     days: upgradedDays,
     foodSpots: mergedFoods,
     souvenirs: mergedSouvenirs,
+    budget: mergedBudget,
+    todos: mergedTodos,
     toolkit: {
       ...doc.toolkit,
       flights: mergedFlights,

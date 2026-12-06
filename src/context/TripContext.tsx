@@ -26,7 +26,9 @@ import type {
   SouvenirItem,
   SyncMode,
   SyncStatus,
+  TodoItem,
   ToolkitData,
+  TripBudget,
   TripDocument,
   TripMeta,
 } from '../types/trip';
@@ -52,6 +54,8 @@ interface TripContextValue {
   setFoodSpots: (updater: FoodSpot[] | ((prev: FoodSpot[]) => FoodSpot[])) => void;
   setExpenses: (updater: ExpenseItem[] | ((prev: ExpenseItem[]) => ExpenseItem[])) => void;
   setSouvenirs: (updater: SouvenirItem[] | ((prev: SouvenirItem[]) => SouvenirItem[])) => void;
+  setBudget: (updater: TripBudget | ((prev: TripBudget) => TripBudget)) => void;
+  setTodos: (updater: TodoItem[] | ((prev: TodoItem[]) => TodoItem[])) => void;
   setToolkit: (updater: ToolkitData | ((prev: ToolkitData) => ToolkitData)) => void;
   exportBackupJson: () => string;
   importBackupJson: (raw: string) => { ok: boolean; error?: string };
@@ -218,6 +222,37 @@ export function TripProvider({ children }: { children: ReactNode }) {
     [commit]
   );
 
+  const setBudget = useCallback(
+    (updater: TripBudget | ((prev: TripBudget) => TripBudget)) => {
+      commit((prev) => {
+        const current: TripBudget = prev.budget ?? {
+          totalTripBudgetJpy: 0,
+          defaultDailyBudgetJpy: 0,
+          dailyOverridesJpy: {},
+          inputCurrency: 'jpy',
+        };
+        return {
+          ...prev,
+          budget: typeof updater === 'function' ? updater(current) : updater,
+        };
+      });
+    },
+    [commit]
+  );
+
+  const setTodos = useCallback(
+    (updater: TodoItem[] | ((prev: TodoItem[]) => TodoItem[])) => {
+      commit((prev) => {
+        const current = prev.todos ?? [];
+        return {
+          ...prev,
+          todos: typeof updater === 'function' ? updater(current) : updater,
+        };
+      });
+    },
+    [commit]
+  );
+
   const setToolkit = useCallback(
     (updater: ToolkitData | ((prev: ToolkitData) => ToolkitData)) => {
       commit((prev) => ({
@@ -277,6 +312,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setFoodSpots,
       setExpenses,
       setSouvenirs,
+      setBudget,
+      setTodos,
       setToolkit,
       exportBackupJson,
       importBackupJson,
@@ -301,6 +338,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setFoodSpots,
       setExpenses,
       setSouvenirs,
+      setBudget,
+      setTodos,
       setToolkit,
       exportBackupJson,
       importBackupJson,
