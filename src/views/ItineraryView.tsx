@@ -295,6 +295,10 @@ export function ItineraryView() {
         <div className="timeline">
           {currentDay.items.map((item, idx) => {
             const cat = CATEGORY_META[item.category];
+            const prevItem = idx > 0 ? currentDay.items[idx - 1] : null;
+            const prevRoutedHere = Boolean(
+              prevItem && prevItem.category !== 'note' && item.category !== 'note'
+            );
             const nextItem = currentDay.items[idx + 1];
             const canRouteNext = Boolean(nextItem && item.category !== 'note' && nextItem.category !== 'note');
 
@@ -324,7 +328,9 @@ export function ItineraryView() {
                       )}
                     </div>
 
-                    {item.transitNote && (
+                    {/* Show transitNote inside the card only for the first stop (or after a note);
+                        for subsequent stops it is displayed right inside the between-stops transit bridge */}
+                    {item.transitNote && !prevRoutedHere && (
                       <div className="timeline-transit">{item.transitNote}</div>
                     )}
 
@@ -381,61 +387,73 @@ export function ItineraryView() {
                   </div>
                 </article>
 
-                {/* Automatic Station-to-Station Travel Time & Google Maps Transit Connector */}
-                {canRouteNext && nextItem && (() => {
+                {/* Between-Stops Transit Bridge (clearly separated between Stop A card and Stop B card) */}
+                {canRouteNext && nextItem ? (() => {
                   const leg = legEstimates[idx] ?? null;
                   const mode: TravelMode = leg?.mode ?? 'transit';
                   const isManual = leg?.source === 'manual';
 
                   return (
-                    <div className="transit-connector">
+                    <div className="transit-connector" aria-label={`前往下一站交通：${nextItem.title}`}>
                       <div className="transit-connector-rail" aria-hidden="true">
-                        <TravelModeGlyph mode={mode} size={13} />
+                        <span className="transit-rail-line" />
+                        <span className="transit-rail-node">
+                          <TravelModeGlyph mode={mode} size={12} />
+                        </span>
+                        <span className="transit-rail-line" />
                       </div>
-                      <div className="transit-connector-content">
-                        <button
-                          type="button"
-                          className={`transit-time-pill ${isManual ? 'transit-time-pill--manual' : ''}`}
-                          onClick={() =>
-                            setTransitSheetTarget({
-                              kind: 'leg',
-                              fromItem: item,
-                              toItem: nextItem,
-                              autoEstimate: leg,
-                            })
-                          }
-                          title="撳一下微調呢段預計車程時間"
-                        >
-                          <Clock size={11} strokeWidth={1.8} />
-                          {leg ? (
-                            <span>
-                              {TRAVEL_MODE_META[mode].shortLabel}約{' '}
-                              <strong className="mono">{formatDurationZh(leg.minutes)}</strong>
-                              {leg.source === 'coords' && leg.distanceKm !== undefined
-                                ? ` · ${leg.distanceKm}km 估算`
-                                : leg.source === 'note'
-                                ? ' · 備註'
-                                : ''}
-                            </span>
-                          ) : (
-                            <span>設定車程時間</span>
-                          )}
-                        </button>
+                      <div className="transit-bridge">
+                        <div className="transit-connector-content">
+                          <button
+                            type="button"
+                            className={`transit-time-pill ${isManual ? 'transit-time-pill--manual' : ''}`}
+                            onClick={() =>
+                              setTransitSheetTarget({
+                                kind: 'leg',
+                                fromItem: item,
+                                toItem: nextItem,
+                                autoEstimate: leg,
+                              })
+                            }
+                            title="撳一下微調呢段預計車程時間"
+                          >
+                            <Clock size={11} strokeWidth={1.8} />
+                            {leg ? (
+                              <span>
+                                {TRAVEL_MODE_META[mode].shortLabel}約{' '}
+                                <strong className="mono">{formatDurationZh(leg.minutes)}</strong>
+                                {leg.source === 'coords' && leg.distanceKm !== undefined
+                                  ? ` · ${leg.distanceKm}km 估算`
+                                  : leg.source === 'note'
+                                  ? ' · 備註'
+                                  : ''}
+                              </span>
+                            ) : (
+                              <span>設定車程時間</span>
+                            )}
+                          </button>
 
-                        <a
-                          href={buildTransitDirectionsUrl(item, nextItem)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="transit-maps-btn"
-                          title={`用 Google Maps 查前往「${nextItem.title}」的實時路線`}
-                        >
-                          <span>路線</span>
-                          <ExternalLink size={10} strokeWidth={1.8} />
-                        </a>
+                          <a
+                            href={buildTransitDirectionsUrl(item, nextItem)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="transit-maps-btn"
+                            title={`用 Google Maps 查前往「${nextItem.title}」的實時路線`}
+                          >
+                            <span>路線</span>
+                            <ExternalLink size={10} strokeWidth={1.8} />
+                          </a>
+                        </div>
+
+                        {nextItem.transitNote && (
+                          <div className="transit-bridge-note">{nextItem.transitNote}</div>
+                        )}
                       </div>
                     </div>
                   );
-                })()}
+                })() : nextItem ? (
+                  <div className="timeline-spacer" aria-hidden="true" />
+                ) : null}
               </Fragment>
             );
           })}

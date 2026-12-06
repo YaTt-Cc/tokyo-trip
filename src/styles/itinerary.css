@@ -348,7 +348,7 @@
   to { transform: rotate(360deg); }
 }
 
-/* Vertical Editorial Timeline */
+/* Vertical Editorial Timeline (Distinct Stop Cards + Between-Stops Transit Bridges) */
 .timeline {
   display: flex;
   flex-direction: column;
@@ -356,14 +356,16 @@
 
 .timeline-entry {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-columns: 52px minmax(0, 1fr);
   gap: 12px;
-  padding: 14px 0;
-  border-top: 1px solid var(--rule);
+  padding: 13px 14px;
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
 }
 
-.timeline-entry:last-child {
-  border-bottom: 1px solid var(--rule);
+.timeline-spacer {
+  height: 10px;
 }
 
 .timeline-time-col {
@@ -481,21 +483,62 @@
   gap: 4px;
 }
 
-/* Automatic Station-to-Station Transit Connector */
+/* Between-Stops Transit Bridge */
 .transit-connector {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  padding: 5px 0;
-  border-top: 1px dashed var(--rule-subtle);
-  background-color: rgba(237, 232, 221, 0.45);
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  padding: 0 4px 0 18px;
 }
 
 .transit-connector-rail {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  color: var(--ink-muted);
+  color: var(--indigo);
+}
+
+.transit-rail-line {
+  width: 0;
+  flex: 1;
+  min-height: 8px;
+  border-left: 1.5px dashed var(--rule-strong);
+  opacity: 0.45;
+}
+
+.transit-rail-node {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--indigo);
+  background-color: var(--indigo-soft);
+  color: var(--indigo);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.transit-bridge {
+  margin: 7px 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--rule);
+  background-color: var(--paper-tint);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.transit-bridge-note {
+  font-size: 0.72rem;
+  color: var(--indigo);
+  line-height: 1.45;
+  padding-top: 4px;
+  border-top: 1px dashed var(--rule);
 }
 
 .transit-connector-link {
@@ -519,7 +562,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-right: 4px;
   min-width: 0;
 }
 
