@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -29,9 +29,11 @@ import {
   formatDaySummaryText,
 } from '../utils/maps';
 import {
+  autoEstimateMissingLegs,
   formatDurationZh,
   resolveLegEstimate,
   TRAVEL_MODE_META,
+  type LegTravelEstimate,
 } from '../utils/travelTime';
 
 const CATEGORY_META: Record<
@@ -55,19 +57,53 @@ export function ItineraryView() {
   const [hotelSheetOpen, setHotelSheetOpen] = useState(false);
   const [transitSheetTarget, setTransitSheetTarget] = useState<TransitSheetTarget>(null);
   const [copiedDay, setCopiedDay] = useState(false);
+  const [asyncLegMap, setAsyncLegMap] = useState<Record<string, LegTravelEstimate>>({});
+  const [estimatingLegs, setEstimatingLegs] = useState(false);
 
   const currentDay = doc.days.find((d) => d.id === selectedDayId) ?? doc.days[0];
+
+  // Background auto-geocoding for any newly added Japan stops not in the offline table
+  useEffect(() => {
+    if (!currentDay) return;
+    let cancelled = false;
+    const needsLookup = currentDay.items.some((item, idx) => {
+      const next = currentDay.items[idx + 1];
+      if (!next || item.category === 'note' || next.category === 'note') return false;
+      return resolveLegEstimate(item, next) === null;
+    });
+    if (!needsLookup) {
+      setEstimatingLegs(false);
+      return;
+    }
+
+    setEstimatingLegs(true);
+    autoEstimateMissingLegs(currentDay.items)
+      .then((found) => {
+        if (cancelled) return;
+        if (Object.keys(found).length > 0) {
+          setAsyncLegMap((prev) => ({ ...prev, ...found }));
+        }
+        setEstimatingLegs(false);
+      })
+      .catch(() => {
+        if (!cancelled) setEstimatingLegs(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentDay]);
 
   const { legEstimates, totalTransitMinutes } = useMemo(() => {
     if (!currentDay) return { legEstimates: [], totalTransitMinutes: 0 };
     const estimates = currentDay.items.map((item, idx) => {
       const next = currentDay.items[idx + 1];
       if (!next || item.category === 'note' || next.category === 'note') return null;
-      return resolveLegEstimate(item, next);
+      return resolveLegEstimate(item, next) ?? asyncLegMap[item.id] ?? null;
     });
     const total = estimates.reduce((acc, est) => acc + (est?.minutes ?? 0), 0);
     return { legEstimates: estimates, totalTransitMinutes: total };
-  }, [currentDay]);
+  }, [currentDay, asyncLegMap]);
 
   if (!currentDay) {
     return (
@@ -428,6 +464,8 @@ export function ItineraryView() {
                                   ? ' · 備註'
                                   : ''}
                               </span>
+                            ) : estimatingLegs ? (
+                              <span>自動估算車程中…</span>
                             ) : (
                               <span>設定車程時間</span>
                             )}

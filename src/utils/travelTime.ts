@@ -50,17 +50,27 @@ const KNOWN_JAPAN_COORDS: { pattern: RegExp; point: GeoPoint; label: string }[] 
   { pattern: /成田山|新勝寺|naritasan|kikuya|菊屋/i, point: { lat: 35.7861, lon: 140.3184 }, label: '成田山表參道' },
   { pattern: /成田|narita|nrt/i, point: { lat: 35.772, lon: 140.3929 }, label: '成田國際機場' },
 
-  // Tokyo areas & spots
+  // Tokyo areas & popular spots
   { pattern: /almont|アルモント|日本橋小網|人形町|ningyocho|takeshi.*ningyocho/i, point: { lat: 35.6836, lon: 139.7824 }, label: '日本橋・人形町' },
   { pattern: /晴空塔|skytree|押上|クリスマスマーケット/i, point: { lat: 35.7101, lon: 139.8107 }, label: '東京晴空塔' },
-  { pattern: /traveler|八重洲|yaechika|東京站|東京駅|tokyo\s*station|jr\s*east/i, point: { lat: 35.6812, lon: 139.7671 }, label: '東京站' },
-  { pattern: /onodera|おのでら|表參道|表参道|omotesando|原宿|harajuku/i, point: { lat: 35.6654, lon: 139.7123 }, label: '表參道・原宿' },
+  { pattern: /traveler|八重洲|yaechika|東京站|東京駅|tokyo\s*station|jr\s*east|丸之內|丸の内/i, point: { lat: 35.6812, lon: 139.7671 }, label: '東京站' },
+  { pattern: /明治神宮|meiji\s*jingu|onodera|おのでら|表參道|表参道|omotesando|原宿|harajuku/i, point: { lat: 35.6654, lon: 139.7123 }, label: '原宿・表參道' },
   { pattern: /shibuya|澀谷|渋谷|viron|hinine/i, point: { lat: 35.658, lon: 139.7016 }, label: '澀谷' },
   { pattern: /gyutan|牛たん|牛舌|shinjuku|新宿/i, point: { lat: 35.6938, lon: 139.7006 }, label: '新宿' },
   { pattern: /kamo\s*to\s*negi|鴨to葱|上野|ueno|阿美橫/i, point: { lat: 35.7089, lon: 139.7745 }, label: '上野' },
   { pattern: /淺草|浅草|senso-ji|雷門/i, point: { lat: 35.7148, lon: 139.7967 }, label: '淺草' },
   { pattern: /銀座|ginza|築地|tsukiji/i, point: { lat: 35.6717, lon: 139.765 }, label: '銀座・築地' },
+  { pattern: /秋葉原|akihabara/i, point: { lat: 35.6984, lon: 139.7731 }, label: '秋葉原' },
+  { pattern: /池袋|ikebukuro/i, point: { lat: 35.7295, lon: 139.7109 }, label: '池袋' },
+  { pattern: /六本木|roppongi|東京鐵塔|tokyo\s*tower|麻布台|azabudai/i, point: { lat: 35.6628, lon: 139.7314 }, label: '六本木・麻布台' },
+  { pattern: /中目黑|中目黒|nakameguro|代官山|daikanyama/i, point: { lat: 35.6443, lon: 139.6991 }, label: '中目黑・代官山' },
+  { pattern: /台場|odaiba|豐洲|豊洲|toyosu|teamlab/i, point: { lat: 35.6356, lon: 139.7875 }, label: '台場・豐洲' },
+  { pattern: /迪士尼|disney|舞濱|舞浜/i, point: { lat: 35.6329, lon: 139.8804 }, label: '東京迪士尼' },
+  { pattern: /羽田|haneda|hnd/i, point: { lat: 35.5494, lon: 139.7798 }, label: '羽田機場' },
   { pattern: /品川|shinagawa/i, point: { lat: 35.6285, lon: 139.7388 }, label: '品川' },
+  { pattern: /鎌倉|kamakura|江之島|江ノ島/i, point: { lat: 35.3192, lon: 139.5467 }, label: '鎌倉・江之島' },
+  { pattern: /橫濱|横浜|yokohama/i, point: { lat: 35.4437, lon: 139.638 }, label: '橫濱' },
+  { pattern: /箱根|hakone/i, point: { lat: 35.2324, lon: 139.1069 }, label: '箱根' },
 ];
 
 const GEOCODE_CACHE_KEY = 'tokyo_note_geocode_cache_v1';
@@ -218,6 +228,11 @@ export interface LegTravelEstimate {
   distanceKm?: number;
 }
 
+export function isPreFlightHongKongLeg(fromItem: ItineraryItem, toItem: ItineraryItem): boolean {
+  const fromArea = (fromItem.area ?? '').trim();
+  return /^香港$/i.test(fromArea) && /成田|羽田|東京|nrt|hnd/i.test(`${toItem.title} ${toItem.area ?? ''}`);
+}
+
 /**
  * 3-Layer Travel Time Resolver for Stop A -> Stop B:
  * 1. Manual user override on Stop A (`travelMinutesToNext`)
@@ -236,8 +251,8 @@ export function resolveLegEstimate(
     };
   }
 
-  // Skip cross-country Hong Kong -> Japan flight leg for ground transit heuristic
-  if (/香港|hkg/i.test(`${fromItem.area ?? ''} ${fromItem.title}`) && /成田|東京/i.test(toItem.title)) {
+  // Skip cross-country Hong Kong airport bus -> international flight leg
+  if (isPreFlightHongKongLeg(fromItem, toItem)) {
     return null;
   }
 
@@ -319,4 +334,42 @@ export async function geocodeJapanPlace(
   } catch {
     return null;
   }
+}
+
+/**
+ * Automatically geocodes any uncached Japan itinerary stops in the background
+ * so newly added places automatically display estimated travel times without manual input.
+ */
+export async function autoEstimateMissingLegs(
+  items: ItineraryItem[]
+): Promise<Record<string, LegTravelEstimate>> {
+  const resolved: Record<string, LegTravelEstimate> = {};
+
+  for (let i = 0; i < items.length - 1; i++) {
+    const fromItem = items[i];
+    const toItem = items[i + 1];
+    if (fromItem.category === 'note' || toItem.category === 'note') continue;
+    if (isPreFlightHongKongLeg(fromItem, toItem)) continue;
+
+    // Skip if already synchronously resolved
+    if (resolveLegEstimate(fromItem, toItem)) continue;
+
+    const queryA = fromItem.mapsQuery?.trim() || fromItem.jpName?.trim() || fromItem.title.trim();
+    const queryB = toItem.mapsQuery?.trim() || toItem.jpName?.trim() || toItem.title.trim();
+
+    const ptA = resolveKnownCoords(fromItem) ?? (await geocodeJapanPlace(queryA));
+    const ptB = resolveKnownCoords(toItem) ?? (await geocodeJapanPlace(queryB));
+
+    if (ptA && ptB) {
+      const est = estimateTravelBetweenCoords(ptA, ptB);
+      resolved[fromItem.id] = {
+        minutes: est.minutes,
+        mode: fromItem.travelModeToNext ?? est.mode,
+        source: 'coords',
+        distanceKm: est.distanceKm,
+      };
+    }
+  }
+
+  return resolved;
 }
