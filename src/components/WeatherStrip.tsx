@@ -115,12 +115,12 @@ export function WeatherStrip({ lat, lon, targetDate, locationLabel }: WeatherStr
                   </span>
                 </div>
                 <div className="weather-subline">
-                  <span className="mono">
+                  <span className="mono" style={{ whiteSpace: 'nowrap' }}>
                     <Droplets size={11} style={{ verticalAlign: '-1px', marginRight: 2 }} />
                     降雨機率 {report.precipProbMax}%
                   </span>
-                  <span>·</span>
-                  <span className="mono">
+                  <span aria-hidden="true">·</span>
+                  <span className="mono" style={{ whiteSpace: 'nowrap' }}>
                     {report.source}
                     {report.isExactTripDate ? ` · ${report.dateUsed}` : ` · 實況 ${report.dateUsed}`}
                   </span>

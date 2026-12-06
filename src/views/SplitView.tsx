@@ -458,7 +458,8 @@ export function SplitView() {
           <div className="fx-banner">
             <div>
               <div className="fx-rate-big">
-                100 JPY ≈ HK${(rate * 100).toFixed(2)}（{(rate * 100).toFixed(2)} 算）
+                100 JPY ≈ HK${(rate * 100).toFixed(2)}
+                <span style={{ whiteSpace: 'nowrap' }}>（{(rate * 100).toFixed(2)} 算）</span>
               </div>
               <div className="fx-rate-sub mono">
                 1 JPY = {rate.toFixed(5)} HKD · {fxInfo ? `${fxInfo.source} (${fxInfo.dateLabel})` : '預設匯率'}

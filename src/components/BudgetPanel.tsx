@@ -122,7 +122,7 @@ export function BudgetPanel({
                   className="mono"
                   style={{
                     marginTop: 8,
-                    fontSize: '11px',
+                    fontSize: 'var(--text-xs)',
                     color: summary.unallocatedPoolJpy > 0 ? 'var(--pine)' : 'var(--accent)',
                   }}
                 >

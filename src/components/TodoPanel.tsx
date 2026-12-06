@@ -130,7 +130,7 @@ export function TodoPanel() {
             </span>
             <span
               className="mono"
-              style={{ fontSize: '11px', color: 'var(--ink-muted)', display: 'block', marginTop: 2 }}
+              style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', display: 'block', marginTop: 2 }}
             >
               已完成 {stats.pct}%
             </span>

@@ -301,7 +301,7 @@ export function ToolkitView() {
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
                       <a
                         href={mapsHref}
                         target="_blank"
@@ -503,7 +503,7 @@ export function ToolkitView() {
               <article key={card.id} className="phrase-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span className="tag tag--indigo">{PHRASE_CATEGORY_META[card.category]}</span>
-                  <div style={{ display: 'inline-flex', gap: 4 }}>
+                  <div style={{ display: 'inline-flex', gap: 8 }}>
                     <button
                       type="button"
                       className="btn btn--ink btn--sm"

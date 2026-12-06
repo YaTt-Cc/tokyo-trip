@@ -195,7 +195,7 @@ export function ShoppingView() {
             <span className="colophon-val mono">{formatJpy(stats.remainingJpy)}</span>
             <span
               className="mono"
-              style={{ fontSize: '11px', color: 'var(--ink-muted)', display: 'block', marginTop: 2 }}
+              style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', display: 'block', marginTop: 2 }}
             >
               ≈ {formatHkd(stats.remainingJpy * rate)}（總計 {formatJpy(stats.totalJpy)}）
             </span>

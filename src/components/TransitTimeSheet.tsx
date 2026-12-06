@@ -499,7 +499,7 @@ export function TransitTimeSheet({
                     </span>
                   </div>
                 </div>
-                <p style={{ marginTop: 6, fontSize: '11px', color: 'var(--ink-muted)' }}>
+                <p style={{ marginTop: 6, fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
                   此為免 API 免費參考估算（已計入一般轉乘緩衝），實際發車班次請按上方開 Google Maps 確認。
                 </p>
               </div>

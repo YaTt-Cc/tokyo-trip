@@ -60,7 +60,7 @@
 
 .budget-day-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
 }
@@ -83,7 +83,7 @@
 }
 
 .budget-metric-label {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-muted);
 }
 
@@ -153,11 +153,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 40px;
   padding: 9px 10px;
   font-size: var(--text-sm);
   font-weight: 600;
   background-color: var(--paper-card);
   color: var(--ink-2);
+  white-space: nowrap;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
@@ -257,7 +259,7 @@
 .balance-pill-sub {
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   color: var(--ink-muted);
 }
 
@@ -329,7 +331,7 @@
 
 .ledger-hkd {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   color: var(--ink-muted);
 }
 
@@ -354,9 +356,9 @@
 }
 
 .fx-rate-sub {
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   color: var(--ink-muted);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .calc-input-box {

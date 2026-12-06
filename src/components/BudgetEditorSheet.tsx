@@ -237,7 +237,7 @@ export function BudgetEditorSheet({
                       <span className="mono" style={{ fontWeight: 600 }}>
                         Day {day.dayNumber} · {day.date.slice(5)}
                       </span>
-                      <span style={{ fontSize: '11px', color: 'var(--ink-muted)' }}>
+                      <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
                         {day.region}
                       </span>
                     </div>
