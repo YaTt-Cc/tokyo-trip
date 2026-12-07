@@ -58,8 +58,14 @@ export function ItineraryView() {
   const [hotelSheetOpen, setHotelSheetOpen] = useState(false);
   const [transitSheetTarget, setTransitSheetTarget] = useState<TransitSheetTarget>(null);
   const [copiedDay, setCopiedDay] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const [asyncLegMap, setAsyncLegMap] = useState<Record<string, LegTravelEstimate>>({});
   const [estimatingLegs, setEstimatingLegs] = useState(false);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 2400);
+  };
 
   const currentDay = doc.days.find((d) => d.id === selectedDayId) ?? doc.days[0];
 
@@ -117,6 +123,7 @@ export function ItineraryView() {
   const hotelNav = buildReturnToHotelUrl(currentDay);
 
   const handleSaveItem = (saved: ItineraryItem) => {
+    const isEditing = currentDay.items.some((it) => it.id === saved.id);
     setDays((prev) =>
       prev.map((day) => {
         if (day.id !== currentDay.id) return day;
@@ -127,6 +134,7 @@ export function ItineraryView() {
         return { ...day, items: nextItems };
       })
     );
+    showToast(isEditing ? `已更新「${saved.title}」` : `已加入「${saved.title}」`);
   };
 
   const handleDeleteItem = (itemId: string) => {
@@ -137,6 +145,7 @@ export function ItineraryView() {
           : day
       )
     );
+    showToast('已刪除該行程站點');
   };
 
   const handleMoveItem = (index: number, delta: -1 | 1) => {
@@ -161,6 +170,7 @@ export function ItineraryView() {
     setDays((prev) =>
       prev.map((day) => (day.id === currentDay.id ? { ...day, ...patch } : day))
     );
+    showToast(`已更新今晚住宿「${patch.hotelName}」`);
   };
 
   const handleSaveLeg = (
@@ -175,6 +185,11 @@ export function ItineraryView() {
           items: day.items.map((it) => (it.id === fromItemId ? { ...it, ...patch } : it)),
         };
       })
+    );
+    showToast(
+      patch.travelMinutesToNext
+        ? `已更新車程時間（約 ${formatDurationZh(patch.travelMinutesToNext)}）`
+        : '已恢復自動估算車程'
     );
   };
 
@@ -213,6 +228,18 @@ export function ItineraryView() {
           );
         })}
       </div>
+
+      {toast && (
+        <div
+          className="notice-strip notice-strip--pine"
+          role="status"
+          aria-live="polite"
+          style={{ marginBottom: 'var(--space-3)' }}
+        >
+          <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
+          <span>{toast}</span>
+        </div>
+      )}
 
       {/* Day Header */}
       <div className="day-hero">
@@ -350,7 +377,7 @@ export function ItineraryView() {
                   <div className="timeline-body">
                     <div className="timeline-top-row">
                       <div>
-                        <h3 className="timeline-title">{item.title}</h3>
+                        <h2 className="timeline-title">{item.title}</h2>
                         {item.jpName && <div className="timeline-jp">{item.jpName}</div>}
                       </div>
                       <span className={`tag ${cat.tagClass}`}>{cat.label}</span>

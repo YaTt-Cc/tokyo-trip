@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { TodoItem, TodoStage, Traveler } from '../types/trip';
 
 export const TODO_STAGES: { value: TodoStage; label: string }[] = [
@@ -33,6 +34,8 @@ export function TodoEditorSheet({
   const [dueDate, setDueDate] = useState('');
   const [done, setDone] = useState(false);
   const [notes, setNotes] = useState('');
+
+  useEscapeClose(open, onClose);
 
   useEffect(() => {
     if (!open) return;

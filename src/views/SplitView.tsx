@@ -139,15 +139,25 @@ export function SplitView() {
     return [...list].sort((a, b) => b.date.localeCompare(a.date));
   }, [doc.expenses, catFilter]);
 
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 2400);
+  };
+
   const handleSaveExpense = (saved: ExpenseItem) => {
+    const isEditing = doc.expenses.some((e) => e.id === saved.id);
     setExpenses((prev) => {
       const exists = prev.some((e) => e.id === saved.id);
       return exists ? prev.map((e) => (e.id === saved.id ? saved : e)) : [saved, ...prev];
     });
+    showToast(isEditing ? `已更新公數「${saved.title}」` : `已記入公數「${saved.title}」`);
   };
 
   const handleDeleteExpense = (id: string) => {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
+    showToast('已刪除公數記錄');
   };
 
   const handleCopySettlement = async () => {
@@ -188,6 +198,18 @@ export function SplitView() {
           <span className="page-jp">会計・予算</span>
         </div>
       </div>
+
+      {toast && (
+        <div
+          className="notice-strip notice-strip--pine"
+          role="status"
+          aria-live="polite"
+          style={{ marginBottom: 'var(--space-3)' }}
+        >
+          <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
+          <span>{toast}</span>
+        </div>
+      )}
 
       {/* Mode Toggle (3 Tabs) */}
       <div className="mode-switch mode-switch--3" role="tablist" aria-label="切換公數、預算或免稅計算機">
@@ -682,6 +704,7 @@ export function SplitView() {
         travelers={doc.meta.travelers}
         defaultPayerId={activeTravelerId}
         defaultDate={defaultExpenseDate}
+        tripDates={doc.days.map((d) => d.date)}
         jpyToHkdRate={rate}
         onClose={() => {
           setSheetOpen(false);
@@ -697,7 +720,10 @@ export function SplitView() {
         days={doc.days}
         jpyToHkdRate={rate}
         onClose={() => setBudgetEditorOpen(false)}
-        onSave={(next) => setBudget(next)}
+        onSave={(next) => {
+          setBudget(next);
+          showToast('已更新旅費現金預算並同步');
+        }}
       />
     </div>
   );

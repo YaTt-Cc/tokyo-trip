@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CalendarPlus, X } from 'lucide-react';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { DayPlan, FoodSpot } from '../types/trip';
 
 const MEAL_PRESETS = [
@@ -35,6 +36,8 @@ export function ScheduleFoodSheet({
     setDayId(spot.scheduledDayId ?? matched?.id ?? days[0]?.id ?? '');
     setTime('12:00');
   }, [spot, days]);
+
+  useEscapeClose(Boolean(spot), onClose);
 
   if (!spot) return null;
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { FlightInfo, PhraseCard, TaxiCard } from '../types/trip';
 
 export type ToolkitEditorTarget =
@@ -61,6 +62,8 @@ export function ToolkitEditorSheet({
   const [phraseZh, setPhraseZh] = useState('');
   const [phraseJp, setPhraseJp] = useState('');
   const [phraseRomaji, setPhraseRomaji] = useState('');
+
+  useEscapeClose(Boolean(target), onClose);
 
   useEffect(() => {
     if (!target) return;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, CloudRain, Sparkles, X } from 'lucide-react';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { FoodSpot } from '../types/trip';
 import { parseGoogleMapsShare } from '../utils/maps';
 import {
@@ -38,6 +39,8 @@ export function FoodEditorSheet({
   const [notes, setNotes] = useState('');
   const [isRainBackup, setIsRainBackup] = useState(false);
   const [status, setStatus] = useState<FoodSpot['status']>('pocket');
+
+  useEscapeClose(open, onClose);
 
   useEffect(() => {
     if (!open) return;

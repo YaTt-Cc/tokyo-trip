@@ -149,7 +149,7 @@ export function ToolkitView() {
   return (
     <div className="stack-md">
       {/* Editorial Header */}
-      <header className="page-head">
+      <div className="page-head">
         <div className="page-head-row">
           <h1 className="page-title">百寶袋</h1>
           <span className="page-jp">案内・指差</span>
@@ -157,11 +157,11 @@ export function ToolkitView() {
         <p className="page-lead">
           集中航班、6 晚住宿地址、一按全螢幕日文的士卡與店員指差卡，離線都即開即用。
         </p>
-      </header>
+      </div>
 
       {/* Toast */}
       {toast && (
-        <div className="notice-strip notice-strip--pine" role="status">
+        <div className="notice-strip notice-strip--pine" role="status" aria-live="polite">
           <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>{toast}</span>
         </div>

@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTrip } from '../context/TripContext';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import { createConfirmedTokyoDays } from '../data/defaultTrip';
 import {
   buildShareableTripUrl,
@@ -65,6 +66,8 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       setErrorMsg(null);
     }
   }, [open, roomId]);
+
+  useEscapeClose(open, onClose);
 
   if (!open) return null;
 

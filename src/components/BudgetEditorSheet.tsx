@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Divide, RotateCcw, X } from 'lucide-react';
 import type { DayPlan, TripBudget } from '../types/trip';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import { formatHkd, formatJpy } from '../utils/finance';
 
 interface BudgetEditorSheetProps {
@@ -50,6 +51,8 @@ export function BudgetEditorSheet({
     setOverridesRaw(map);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, budget]);
+
+  useEscapeClose(open, onClose);
 
   if (!open) return null;
 
@@ -130,6 +133,12 @@ export function BudgetEditorSheet({
         </div>
 
         <form onSubmit={handleSubmit} className="stack-md">
+          {days.length > 0 && (
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-2)', lineHeight: 1.5 }}>
+              只計算 <strong className="mono">{days[0].date} 至 {days[days.length - 1].date}</strong>（共 {days.length} 日）行程內嘅公數消費，行前機票／住宿訂金唔會扣減當地現金。
+            </p>
+          )}
+
           {/* Input Currency Switch */}
           <div className="field-group">
             <span className="field-label">輸入貨幣（儲存後會自動雙幣顯示）</span>

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DayPlan, FoodSpot, ItineraryItem, TravelMode } from '../types/trip';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import { buildTransitDirectionsUrl, resolveLocationQuery } from '../utils/maps';
 import {
   estimateTravelBetweenCoords,
@@ -81,6 +82,8 @@ export function TransitTimeSheet({
   onClose,
   onSaveLeg,
 }: TransitTimeSheetProps) {
+  useEscapeClose(Boolean(target), onClose);
+
   // === Mode A: Leg Editor state ===
   const [minutesRaw, setMinutesRaw] = useState('');
   const [mode, setMode] = useState<TravelMode>('transit');

@@ -217,7 +217,12 @@ export function FoodView() {
       </div>
 
       {toast && (
-        <div className="notice-strip notice-strip--pine" style={{ marginBottom: 'var(--space-3)' }}>
+        <div
+          className="notice-strip notice-strip--pine"
+          role="status"
+          aria-live="polite"
+          style={{ marginBottom: 'var(--space-3)' }}
+        >
           <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>{toast}</span>
         </div>
@@ -277,7 +282,7 @@ export function FoodView() {
             <input
               type="search"
               className="input search-input"
-              placeholder="搜尋店名、地區、菜系或標籤…"
+              placeholder="搜尋店名、地區或菜系…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -444,7 +449,7 @@ export function FoodView() {
               <article key={spot.id} className="food-row">
                 <div className="food-row-top">
                   <div className="food-row-heading">
-                    <h3 className="food-name">{spot.name}</h3>
+                    <h2 className="food-name">{spot.name}</h2>
                     {spot.jpName && <div className="food-jp">{spot.jpName}</div>}
                   </div>
 

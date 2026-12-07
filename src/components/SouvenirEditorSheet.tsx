@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { SouvenirItem } from '../types/trip';
 import { formatHkd } from '../utils/finance';
 
@@ -37,6 +38,8 @@ export function SouvenirEditorSheet({
   const [budgetRaw, setBudgetRaw] = useState('');
   const [bought, setBought] = useState(false);
   const [notes, setNotes] = useState('');
+
+  useEscapeClose(open, onClose);
 
   useEffect(() => {
     if (!open) return;

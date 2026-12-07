@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Receipt, X } from 'lucide-react';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { ExpenseItem, Traveler } from '../types/trip';
 import { EXPENSE_CATEGORIES, formatHkd } from '../utils/finance';
 
@@ -12,6 +13,7 @@ interface ExpenseEditorSheetProps {
   travelers: Traveler[];
   defaultPayerId: string;
   defaultDate: string;
+  tripDates?: string[];
   jpyToHkdRate: number;
   onClose: () => void;
   onSave: (expense: ExpenseItem) => void;
@@ -26,6 +28,7 @@ export function ExpenseEditorSheet({
   travelers,
   defaultPayerId,
   defaultDate,
+  tripDates,
   jpyToHkdRate,
   onClose,
   onSave,
@@ -39,6 +42,8 @@ export function ExpenseEditorSheet({
   const [splitAmong, setSplitAmong] = useState<string[]>(travelers.map((t) => t.id));
   const [isTaxFree, setIsTaxFree] = useState(false);
   const [notes, setNotes] = useState('');
+
+  useEscapeClose(open, onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -186,6 +191,22 @@ export function ExpenseEditorSheet({
               </select>
             </div>
           </div>
+
+          {tripDates && tripDates.length > 0 && date && (
+            <div
+              className="mono"
+              style={{
+                fontSize: 'var(--text-xs)',
+                color: tripDates.includes(date) ? 'var(--pine)' : 'var(--indigo)',
+                marginTop: -6,
+                lineHeight: 1.45,
+              }}
+            >
+              {tripDates.includes(date)
+                ? `行程日消費（${tripDates[0].slice(5)}–${tripDates[tripDates.length - 1].slice(5)}）：會自動計入當日現金預算滾存`
+                : `非行程日（${tripDates[0].slice(5)}–${tripDates[tripDates.length - 1].slice(5)} 以外）：只計入公數分帳，唔會扣減當地現金`}
+            </div>
+          )}
 
           {/* Paid By */}
           <div className="field-group">

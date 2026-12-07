@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Hotel, Sparkles, X } from 'lucide-react';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { DayPlan } from '../types/trip';
 import { parseGoogleMapsShare } from '../utils/maps';
 
@@ -25,6 +26,8 @@ export function HotelEditorSheet({ open, day, onClose, onSave }: HotelEditorShee
     setHotelAddressJp(day.hotelAddressJp ?? '');
     setHotelMapsUrl(day.hotelMapsUrl ?? '');
   }, [open, day]);
+
+  useEscapeClose(open, onClose);
 
   if (!open) return null;
 

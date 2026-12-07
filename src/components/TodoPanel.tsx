@@ -101,7 +101,7 @@ export function TodoPanel() {
   return (
     <div className="stack-md">
       {toast && (
-        <div className="notice-strip notice-strip--pine" role="status">
+        <div className="notice-strip notice-strip--pine" role="status" aria-live="polite">
           <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
           <span>{toast}</span>
         </div>
@@ -159,7 +159,7 @@ export function TodoPanel() {
           <input
             type="search"
             className="input shop-search-input"
-            placeholder="搜尋待辦（如 Visit Japan、保險、雪靴、JR Pass）…"
+            placeholder="搜尋待辦事項或負責人…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

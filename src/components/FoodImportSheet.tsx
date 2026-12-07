@@ -1,5 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { Check, FileSpreadsheet, Upload, X } from 'lucide-react';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { FoodSpot } from '../types/trip';
 import {
   convertDraftsToNewSpots,
@@ -50,6 +51,8 @@ export function FoodImportSheet({
     () => convertDraftsToNewSpots(filteredDrafts, existingSpots),
     [filteredDrafts, existingSpots]
   );
+
+  useEscapeClose(open, onClose);
 
   if (!open) return null;
 

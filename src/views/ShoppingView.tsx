@@ -131,7 +131,7 @@ export function ShoppingView() {
   return (
     <div className="stack-md">
       {/* Editorial Header */}
-      <header className="page-head">
+      <div className="page-head">
         <div className="page-head-row">
           <h1 className="page-title">行前與購物清單</h1>
           <span className="page-jp">支度・土産</span>
@@ -139,7 +139,7 @@ export function ShoppingView() {
         <p className="page-lead">
           一頁管晒「待辦 To-Do」（簽證、預約、打包）同「手信 To-Buy」（藥妝、伴手禮），二人即時同步。
         </p>
-      </header>
+      </div>
 
       {/* 2-Tab Checklist Switcher */}
       <div className="mode-switch" role="tablist" aria-label="切換待辦清單或手信清單" style={{ marginBottom: 0 }}>
@@ -171,7 +171,7 @@ export function ShoppingView() {
         <div className="stack-md">
           {/* Toast Feedback */}
           {toast && (
-            <div className="notice-strip notice-strip--pine" role="status">
+            <div className="notice-strip notice-strip--pine" role="status" aria-live="polite">
               <Check size={15} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{toast}</span>
             </div>
@@ -249,7 +249,7 @@ export function ShoppingView() {
           <input
             type="search"
             className="input shop-search-input"
-            placeholder="搜尋品名、送禮對象或店舖（如 7-11、機場、果醬）…"
+            placeholder="搜尋品名、對象或店舖…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

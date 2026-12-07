@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Link2, Sparkles, X } from 'lucide-react';
 import { ConfirmDeleteButton } from './ConfirmDeleteButton';
+import { useEscapeClose } from '../hooks/useEscapeClose';
 import type { ItineraryCategory, ItineraryItem, TravelMode } from '../types/trip';
 import { parseGoogleMapsShare } from '../utils/maps';
 
@@ -46,6 +47,8 @@ export function ItemEditorSheet({
   const [travelModeToNext, setTravelModeToNext] = useState<TravelMode | ''>('');
   const [costJpy, setCostJpy] = useState('');
   const [notes, setNotes] = useState('');
+
+  useEscapeClose(open, onClose);
 
   useEffect(() => {
     if (!open) return;
