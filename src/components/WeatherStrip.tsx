@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronUp,
   Cloud,
   CloudDrizzle,
   CloudFog,
@@ -50,7 +52,7 @@ export function WeatherStrip({ lat, lon, targetDate, locationLabel }: WeatherStr
   const [report, setReport] = useState<DayWeatherReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
 
   const loadWeather = (forceRefresh = false) => {
     setLoading(true);
@@ -133,15 +135,6 @@ export function WeatherStrip({ lat, lon, targetDate, locationLabel }: WeatherStr
         </button>
 
         <div className="weather-actions">
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => loadWeather(true)}
-            aria-label="重新整理天氣"
-            title="重新整理天氣"
-          >
-            <RefreshCw size={14} strokeWidth={1.75} className={loading ? 'spin' : ''} />
-          </button>
           <a
             href={primaryTenki.url}
             target="_blank"
@@ -153,39 +146,67 @@ export function WeatherStrip({ lat, lon, targetDate, locationLabel }: WeatherStr
             <span>tenki.jp</span>
             <ExternalLink size={11} strokeWidth={1.75} />
           </a>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+            aria-label={expanded ? '收合逐小時預報與預報連結' : '展開逐小時預報與預報連結'}
+            title={expanded ? '收合詳情' : '展開逐小時預報'}
+          >
+            {expanded ? (
+              <ChevronUp size={15} strokeWidth={1.85} />
+            ) : (
+              <ChevronDown size={15} strokeWidth={1.85} />
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Dedicated tenki.jp 10-day & attraction forecast links */}
-      <div className="weather-links-bar" aria-label="tenki.jp 當日預報連結">
-        {tenkiLinks.map((item) => (
-          <a
-            key={item.url}
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`weather-ext-pill ${item.isSpot ? 'weather-ext-pill--spot' : ''}`}
-          >
-            <span>{item.label}</span>
-            <ExternalLink size={11} strokeWidth={1.75} />
-          </a>
-        ))}
-      </div>
-
-      {expanded && report && report.hourly.length > 0 && (
-        <div className="hourly-strip" role="list" aria-label="逐小時天氣預報">
-          {report.hourly.map((pt) => (
-            <div key={pt.hourLabel} className="hourly-cell" role="listitem">
-              <span className="hourly-time mono">{pt.hourLabel.slice(0, 2)}h</span>
-              <WeatherGlyph code={pt.weatherCode} size={15} />
-              <span className="hourly-temp mono">{pt.tempC}°</span>
-              <span
-                className={`hourly-rain mono ${pt.precipProb >= 40 ? 'hourly-rain--high' : ''}`}
-              >
-                {pt.precipProb}%
-              </span>
+      {expanded && (
+        <div className="weather-drawer">
+          {report && report.hourly.length > 0 && (
+            <div className="hourly-strip" role="list" aria-label="逐小時天氣預報">
+              {report.hourly.map((pt) => (
+                <div key={pt.hourLabel} className="hourly-cell" role="listitem">
+                  <span className="hourly-time mono">{pt.hourLabel.slice(0, 2)}h</span>
+                  <WeatherGlyph code={pt.weatherCode} size={15} />
+                  <span className="hourly-temp mono">{pt.tempC}°</span>
+                  <span
+                    className={`hourly-rain mono ${pt.precipProb >= 40 ? 'hourly-rain--high' : ''}`}
+                  >
+                    {pt.precipProb}%
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
+
+          {/* Dedicated tenki.jp 10-day & attraction forecast links + refresh */}
+          <div className="weather-links-bar" aria-label="tenki.jp 當日預報連結">
+            {tenkiLinks.map((item) => (
+              <a
+                key={item.url}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`weather-ext-pill ${item.isSpot ? 'weather-ext-pill--spot' : ''}`}
+              >
+                <span>{item.label}</span>
+                <ExternalLink size={11} strokeWidth={1.75} />
+              </a>
+            ))}
+            <button
+              type="button"
+              className="weather-refresh-btn"
+              onClick={() => loadWeather(true)}
+              aria-label="重新整理天氣"
+              title="重新整理天氣"
+            >
+              <RefreshCw size={12} strokeWidth={1.75} className={loading ? 'spin' : ''} />
+              <span>更新</span>
+            </button>
+          </div>
         </div>
       )}
     </section>

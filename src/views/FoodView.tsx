@@ -9,8 +9,10 @@ import {
   MapPin,
   Plus,
   Search,
+  SlidersHorizontal,
   Upload,
   Users,
+  X,
 } from 'lucide-react';
 import { FoodEditorSheet } from '../components/FoodEditorSheet';
 import { FoodImportSheet } from '../components/FoodImportSheet';
@@ -36,6 +38,12 @@ export function FoodView() {
   const [areaFilter, setAreaFilter] = useState('all');
   const [cuisineFilter, setCuisineFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'votes' | 'recent'>('votes');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (areaFilter !== 'all' ? 1 : 0) +
+    (cuisineFilter !== 'all' ? 1 : 0) +
+    (sortBy !== 'votes' ? 1 : 0);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingSpot, setEditingSpot] = useState<FoodSpot | null>(null);
@@ -261,58 +269,134 @@ export function FoodView() {
         ))}
       </div>
 
-      {/* Multi-Dimensional Filter Controls */}
+      {/* Search + Collapsible Multi-Dimensional Filter Controls */}
       <div className="filter-stack">
-        <div className="search-wrap">
-          <Search size={15} strokeWidth={1.75} className="search-icon" />
-          <input
-            type="search"
-            className="input search-input"
-            placeholder="搜尋店名、地區、菜系或標籤…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="food-toolbar-row">
+          <div className="search-wrap">
+            <Search size={15} strokeWidth={1.75} className="search-icon" />
+            <input
+              type="search"
+              className="input search-input"
+              placeholder="搜尋店名、地區、菜系或標籤…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className={`filter-toggle-btn ${
+              filtersOpen || activeFilterCount > 0 ? 'filter-toggle-btn--active' : ''
+            }`}
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            aria-expanded={filtersOpen}
+            aria-label="展開或收合地區、菜系與排序篩選"
+          >
+            <SlidersHorizontal size={14} strokeWidth={1.75} />
+            <span>篩選</span>
+            {activeFilterCount > 0 && (
+              <span className="filter-count-badge mono">{activeFilterCount}</span>
+            )}
+          </button>
         </div>
 
-        <div className="filter-select-row">
-          <select
-            className="select filter-select"
-            aria-label="按地區篩選"
-            value={areaFilter}
-            onChange={(e) => setAreaFilter(e.target.value)}
-          >
-            <option value="all">全部地區</option>
-            {FOOD_AREAS.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+        {!filtersOpen && activeFilterCount > 0 && (
+          <div className="active-filter-bar" aria-label="已套用篩選條件">
+            {areaFilter !== 'all' && (
+              <button
+                type="button"
+                className="active-filter-pill"
+                onClick={() => setAreaFilter('all')}
+              >
+                <span>地區：{areaFilter}</span>
+                <X size={12} strokeWidth={2} />
+              </button>
+            )}
+            {cuisineFilter !== 'all' && (
+              <button
+                type="button"
+                className="active-filter-pill"
+                onClick={() => setCuisineFilter('all')}
+              >
+                <span>菜系：{cuisineFilter}</span>
+                <X size={12} strokeWidth={2} />
+              </button>
+            )}
+            {sortBy !== 'votes' && (
+              <button
+                type="button"
+                className="active-filter-pill"
+                onClick={() => setSortBy('votes')}
+              >
+                <span>排序：最新</span>
+                <X size={12} strokeWidth={2} />
+              </button>
+            )}
+          </div>
+        )}
 
-          <select
-            className="select filter-select"
-            aria-label="按菜系篩選"
-            value={cuisineFilter}
-            onChange={(e) => setCuisineFilter(e.target.value)}
-          >
-            <option value="all">全部菜系</option>
-            {FOOD_CUISINES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+        {filtersOpen && (
+          <div className="food-filter-drawer">
+            <div className="filter-select-row">
+              <select
+                className="select filter-select"
+                aria-label="按地區篩選"
+                value={areaFilter}
+                onChange={(e) => setAreaFilter(e.target.value)}
+              >
+                <option value="all">全部地區</option>
+                {FOOD_AREAS.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
 
-          <select
-            className="select filter-select"
-            aria-label="排序方式"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'votes' | 'recent')}
-          >
-            <option value="votes">按票數</option>
-            <option value="recent">最新</option>
-          </select>
-        </div>
+              <select
+                className="select filter-select"
+                aria-label="按菜系篩選"
+                value={cuisineFilter}
+                onChange={(e) => setCuisineFilter(e.target.value)}
+              >
+                <option value="all">全部菜系</option>
+                {FOOD_CUISINES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="select filter-select"
+                aria-label="排序方式"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'votes' | 'recent')}
+              >
+                <option value="votes">按票數</option>
+                <option value="recent">最新</option>
+              </select>
+            </div>
+
+            <div className="food-filter-drawer-foot">
+              <span className="mono">
+                符合 {filteredSpots.length} / {doc.foodSpots.length} 間
+              </span>
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => {
+                    setAreaFilter('all');
+                    setCuisineFilter('all');
+                    setSortBy('votes');
+                  }}
+                >
+                  重設條件
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Food List */}
