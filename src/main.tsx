@@ -10,6 +10,7 @@ import './styles/food.css';
 import './styles/split.css';
 import './styles/shopping.css';
 import './styles/toolkit.css';
+import './styles/konbini.css';
 import { App } from './App';
 
 registerServiceWorker();

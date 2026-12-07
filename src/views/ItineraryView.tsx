@@ -11,9 +11,11 @@ import {
   MapPin,
   Navigation,
   Plus,
+  Store,
 } from 'lucide-react';
 import { HotelEditorSheet } from '../components/HotelEditorSheet';
 import { ItemEditorSheet } from '../components/ItemEditorSheet';
+import { NearbyKonbiniSheet } from '../components/NearbyKonbiniSheet';
 import {
   TransitTimeSheet,
   TravelModeGlyph,
@@ -56,6 +58,7 @@ export function ItineraryView() {
   const [editingItem, setEditingItem] = useState<ItineraryItem | null>(null);
   const [itemSheetOpen, setItemSheetOpen] = useState(false);
   const [hotelSheetOpen, setHotelSheetOpen] = useState(false);
+  const [konbiniSheetOpen, setKonbiniSheetOpen] = useState(false);
   const [transitSheetTarget, setTransitSheetTarget] = useState<TransitSheetTarget>(null);
   const [copiedDay, setCopiedDay] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -305,6 +308,15 @@ export function ItineraryView() {
             <Edit3 size={13} strokeWidth={1.75} />
             貼連結
           </button>
+          <button
+            type="button"
+            className="btn btn--outline btn--sm"
+            onClick={() => setKonbiniSheetOpen(true)}
+            title="自動搜尋今晚酒店或我而家位置附近嘅便利店"
+          >
+            <Store size={13} strokeWidth={1.75} />
+            附近便利店
+          </button>
           {hotelNav.directionsUrl ? (
             <a
               href={hotelNav.directionsUrl}
@@ -550,6 +562,14 @@ export function ItineraryView() {
         foodSpots={doc.foodSpots}
         onClose={() => setTransitSheetTarget(null)}
         onSaveLeg={handleSaveLeg}
+      />
+
+      <NearbyKonbiniSheet
+        open={konbiniSheetOpen}
+        initialMode="anchor"
+        initialDayId={currentDay.id}
+        days={doc.days}
+        onClose={() => setKonbiniSheetOpen(false)}
       />
     </div>
   );

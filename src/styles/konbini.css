@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Nearby Convenience Store (Konbini) Finder Sheet
+   ========================================================================== */
+
+.konbini-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  background-color: var(--paper-card);
+}
+
+.konbini-anchor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule);
+  background-color: var(--paper-tint);
+}
+
+.konbini-gps-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.konbini-gps-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.konbini-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.konbini-radius-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.konbini-brand-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.konbini-brand-strip .chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.konbini-brand-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.konbini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.konbini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background-color: var(--paper-card);
+}
+
+.konbini-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.konbini-card-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.konbini-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.konbini-card-name {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.konbini-card-addr {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.konbini-distance-box {
+  flex-shrink: 0;
+  text-align: right;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.konbini-distance-m {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.konbini-distance-walk {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--indigo);
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.konbini-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.konbini-card-actions a,
+.konbini-fallback-bar a,
+.konbini-empty-box a {
+  text-decoration: none;
+}
+
+.konbini-empty-box {
+  padding: 18px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--rule);
+  background-color: var(--paper);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.konbini-fallback-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.konbini-utility-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}

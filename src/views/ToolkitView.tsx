@@ -7,6 +7,7 @@ import {
   Copy,
   Edit3,
   ExternalLink,
+  LocateFixed,
   MapPin,
   Maximize2,
   MessageSquareText,
@@ -14,8 +15,10 @@ import {
   Plane,
   Plus,
   ShieldAlert,
+  Store,
   X,
 } from 'lucide-react';
+import { NearbyKonbiniSheet } from '../components/NearbyKonbiniSheet';
 import {
   ToolkitEditorSheet,
   type ToolkitEditorTarget,
@@ -46,6 +49,7 @@ export function ToolkitView() {
   const [phraseFilter, setPhraseFilter] = useState<'all' | PhraseCard['category']>('all');
   const [fullscreen, setFullscreen] = useState<FullscreenPayload>(null);
   const [editorTarget, setEditorTarget] = useState<ToolkitEditorTarget>(null);
+  const [konbiniSheetOpen, setKonbiniSheetOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -331,6 +335,31 @@ export function ToolkitView() {
               <h2 className="section-title">實用捷徑與緊急聯絡</h2>
               <span className="section-meta">ESSENTIALS</span>
             </div>
+
+            <button
+              type="button"
+              className="utility-link-row konbini-utility-btn"
+              onClick={() => setKonbiniSheetOpen(true)}
+            >
+              <div>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontSize: 'var(--text-sm)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <Store size={15} strokeWidth={1.75} style={{ color: 'var(--accent-ink)', flexShrink: 0 }} />
+                  自動搜尋附近便利店（7-Eleven / Lawson / FamilyMart）
+                </div>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', marginTop: 2 }}>
+                  即時 GPS 定位或揀 6 晚酒店附近，自動計距離、步行分鐘同開 Google Maps 導航
+                </div>
+              </div>
+              <LocateFixed size={16} strokeWidth={1.75} style={{ color: 'var(--indigo)', flexShrink: 0 }} />
+            </button>
 
             <a
               href="https://www.vjw.digital.go.jp/"
@@ -631,6 +660,13 @@ export function ToolkitView() {
         onDeleteTaxi={handleDeleteTaxi}
         onSavePhrase={handleSavePhrase}
         onDeletePhrase={handleDeletePhrase}
+      />
+
+      <NearbyKonbiniSheet
+        open={konbiniSheetOpen}
+        initialMode="gps"
+        days={doc.days}
+        onClose={() => setKonbiniSheetOpen(false)}
       />
     </div>
   );
