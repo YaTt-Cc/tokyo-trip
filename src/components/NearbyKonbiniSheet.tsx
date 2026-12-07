@@ -5,10 +5,12 @@ import {
   Clock,
   CreditCard,
   ExternalLink,
+  Globe,
   LocateFixed,
   MapPin,
   Navigation,
   RefreshCw,
+  Search,
   Store,
   X,
 } from 'lucide-react';
@@ -17,10 +19,12 @@ import {
   buildGoogleMapsNearbyKonbiniUrl,
   buildKonbiniPinUrl,
   buildKonbiniWalkUrl,
+  fetchApproximateIpPosition,
   fetchNearbyKonbini,
   formatDistanceM,
   KONBINI_BRAND_META,
   requestCurrentPosition,
+  resolveManualCurrentLocation,
   type KonbiniBrand,
   type NearbyKonbini,
 } from '../services/konbini';
@@ -124,8 +128,11 @@ export function NearbyKonbiniSheet({
   const [gpsPoint, setGpsPoint] = useState<GeoPoint | null>(null);
   const [gpsAccuracyM, setGpsAccuracyM] = useState<number | null>(null);
   const [gpsOutsideJapan, setGpsOutsideJapan] = useState(false);
+  const [gpsSource, setGpsSource] = useState<'gps' | 'ip' | 'manual'>('gps');
+  const [gpsSourceLabel, setGpsSourceLabel] = useState<string | null>(null);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [manualQuery, setManualQuery] = useState('');
 
   const [resolvedAnchorPoint, setResolvedAnchorPoint] = useState<GeoPoint | null>(null);
   const [stores, setStores] = useState<NearbyKonbini[]>([]);
@@ -157,10 +164,50 @@ export function NearbyKonbiniSheet({
       setGpsPoint(res.point);
       setGpsAccuracyM(res.accuracyM);
       setGpsOutsideJapan(res.outsideJapan);
+      setGpsSource(res.source);
+      setGpsSourceLabel(res.sourceLabel ?? null);
     } else {
       setGpsError(res.message);
     }
   }, []);
+
+  const runIpFallback = useCallback(async () => {
+    setGpsLoading(true);
+    setGpsError(null);
+    setSearchError(null);
+    const res = await fetchApproximateIpPosition();
+    setGpsLoading(false);
+    if (res.ok) {
+      setGpsPoint(res.point);
+      setGpsAccuracyM(res.accuracyM);
+      setGpsOutsideJapan(res.outsideJapan);
+      setGpsSource(res.source);
+      setGpsSourceLabel(res.sourceLabel ?? null);
+      // Approximate IP position covers a wider neighborhood; ensure at least 500m radius
+      setRadiusM((prev) => (prev < 500 ? 500 : prev));
+    } else {
+      setGpsError(res.message);
+    }
+  }, []);
+
+  const handleManualLocateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!manualQuery.trim()) return;
+    setGpsLoading(true);
+    setGpsError(null);
+    setSearchError(null);
+    const res = await resolveManualCurrentLocation(manualQuery);
+    setGpsLoading(false);
+    if (res.ok) {
+      setGpsPoint(res.point);
+      setGpsAccuracyM(res.accuracyM);
+      setGpsOutsideJapan(res.outsideJapan);
+      setGpsSource(res.source);
+      setGpsSourceLabel(res.sourceLabel ?? null);
+    } else {
+      setGpsError(res.message);
+    }
+  };
 
   // Trigger GPS automatically when open & in GPS mode without coordinates yet
   useEffect(() => {
@@ -297,8 +344,8 @@ export function NearbyKonbiniSheet({
               onClick={() => {
                 setMode('gps');
                 setBrandFilter('all');
-                if (!gpsPoint && !gpsLoading) {
-                  void runGpsLocate();
+                if (!gpsPoint) {
+                  setStores([]);
                 }
               }}
             >
@@ -328,9 +375,13 @@ export function NearbyKonbiniSheet({
                   <span className="konbini-gps-status">
                     <LocateFixed size={14} strokeWidth={1.85} style={{ color: 'var(--indigo)', flexShrink: 0 }} />
                     {gpsLoading
-                      ? '正在讀取手機 GPS 定位…'
+                      ? '正在定位中…'
                       : gpsPoint
-                      ? `已定位（精度約 ${gpsAccuracyM ?? 30}m）`
+                      ? gpsSource === 'gps'
+                        ? `已 GPS 定位（精度約 ${gpsAccuracyM ?? 30}m）`
+                        : gpsSource === 'ip'
+                        ? `網絡大約位置 · ${gpsSourceLabel ?? '約 2km 內'}`
+                        : `已定位 · ${gpsSourceLabel ?? '自訂地點'}`
                       : '尚未取得 GPS 位置'}
                   </span>
                   <button
@@ -340,14 +391,33 @@ export function NearbyKonbiniSheet({
                     disabled={gpsLoading}
                   >
                     <RefreshCw size={12} strokeWidth={1.75} className={gpsLoading ? 'spin' : ''} />
-                    重新定位
+                    重新 GPS 定位
                   </button>
                 </div>
+
+                {/* Quick manual place / Maps link input (instant fallback if GPS unavailable) */}
+                <form className="konbini-manual-form" onSubmit={handleManualLocateSubmit}>
+                  <input
+                    type="text"
+                    className="input konbini-manual-input"
+                    placeholder="輸入車站／地名（如 新宿、尖沙咀）…"
+                    value={manualQuery}
+                    onChange={(e) => setManualQuery(e.target.value)}
+                  />
+                  <button
+                    type="submit"
+                    className="btn btn--ink btn--sm"
+                    disabled={gpsLoading || !manualQuery.trim()}
+                  >
+                    <Search size={13} strokeWidth={1.8} />
+                    搵附近
+                  </button>
+                </form>
 
                 {gpsOutsideJapan && gpsPoint && (
                   <div className="notice-strip" style={{ padding: '8px 10px' }}>
                     <span style={{ fontSize: 'var(--text-xs)', lineHeight: 1.45 }}>
-                      偵測到你目前喺日本以外（已幫你搜緊身邊便利店）；如果想預查日本行程，可按右上方切換「酒店／站點附近」。
+                      偵測到呢個位置喺日本以外（已幫你搜緊身邊便利店）；想預查日本行程可切換右上方「酒店／站點附近」。
                     </span>
                   </div>
                 )}
@@ -357,14 +427,23 @@ export function NearbyKonbiniSheet({
                     <AlertCircle size={15} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
                     <div className="stack-xs" style={{ fontSize: 'var(--text-xs)' }}>
                       <span>{gpsError}</span>
-                      <div>
+                      <div className="action-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn btn--ink btn--sm"
+                          onClick={() => void runIpFallback()}
+                          disabled={gpsLoading}
+                        >
+                          <Globe size={13} strokeWidth={1.75} />
+                          用網絡大約位置試搵
+                        </button>
                         <button
                           type="button"
                           className="btn btn--outline btn--sm"
                           onClick={() => setMode('anchor')}
                         >
                           <BedDouble size={13} strokeWidth={1.75} />
-                          改查今晚酒店附近
+                          改查酒店附近
                         </button>
                       </div>
                     </div>
@@ -437,7 +516,7 @@ export function NearbyKonbiniSheet({
           </div>
 
           {/* Brand Filter Chips */}
-          {stores.length > 0 && (
+          {activePoint && stores.length > 0 && (
             <div className="konbini-brand-strip" role="group" aria-label="按便利店品牌篩選">
               <button
                 type="button"
@@ -558,7 +637,11 @@ export function NearbyKonbiniSheet({
                         <a
                           href={buildKonbiniWalkUrl(
                             store,
-                            mode === 'anchor' ? resolvedAnchorPoint : null
+                            mode === 'anchor'
+                              ? resolvedAnchorPoint
+                              : gpsSource === 'manual'
+                              ? gpsPoint
+                              : null
                           )}
                           target="_blank"
                           rel="noopener noreferrer"

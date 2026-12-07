@@ -39,6 +39,19 @@
   min-width: 0;
 }
 
+.konbini-manual-form {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.konbini-manual-input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-xs);
+  padding: 8px 10px;
+}
+
 .konbini-controls-row {
   display: flex;
   align-items: center;

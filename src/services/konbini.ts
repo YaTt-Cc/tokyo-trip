@@ -1,4 +1,5 @@
-import { haversineKm, type GeoPoint } from '../utils/travelTime';
+import { parseGoogleMapsShare } from '../utils/maps';
+import { haversineKm, resolveKnownCoords, type GeoPoint } from '../utils/travelTime';
 
 export type KonbiniBrand = 'seven' | 'lawson' | 'familymart' | 'newdays' | 'other';
 
@@ -23,7 +24,14 @@ export interface KonbiniSearchResult {
 }
 
 export type GpsResult =
-  | { ok: true; point: GeoPoint; accuracyM: number; outsideJapan: boolean }
+  | {
+      ok: true;
+      point: GeoPoint;
+      accuracyM: number;
+      outsideJapan: boolean;
+      source: 'gps' | 'ip' | 'manual';
+      sourceLabel?: string;
+    }
   | { ok: false; reason: 'unsupported' | 'denied' | 'unavailable' | 'timeout'; message: string };
 
 export const KONBINI_BRAND_META: Record<
@@ -317,63 +325,263 @@ export async function fetchNearbyKonbini(
   };
 }
 
+function getBrowserPositionOnce(
+  options: PositionOptions,
+  hardTimeoutMs: number
+): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const guard = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject({ code: 3, message: 'Hard geolocation timeout' });
+    }, hardTimeoutMs);
+
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(guard);
+          resolve(pos);
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(guard);
+          reject(err);
+        },
+        options
+      );
+    } catch (err) {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(guard);
+      reject(err);
+    }
+  });
+}
+
 /**
- * Requests the device's live GPS coordinates with clear Cantonese error messages.
+ * Requests the device's live GPS coordinates with fast Wi-Fi/cell fix first
+ * and a strict JS hard-timeout guard so embedded webviews can never hang forever.
  */
-export function requestCurrentPosition(): Promise<GpsResult> {
-  return new Promise((resolve) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      resolve({
+export async function requestCurrentPosition(): Promise<GpsResult> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    return {
+      ok: false,
+      reason: 'unsupported',
+      message: '呢部裝置／瀏覽器未支援 GPS 定位；你可以用下方「網絡大約位置」或直接輸入附近地名搜尋。',
+    };
+  }
+
+  // Note: browsers block Geolocation on non-HTTPS origins other than localhost
+  if (
+    typeof window !== 'undefined' &&
+    window.isSecureContext === false
+  ) {
+    return {
+      ok: false,
+      reason: 'denied',
+      message: '手機瀏覽器要求 HTTPS 安全網址先可以用 GPS（請用 Vercel 正式網址開啟，或用下方輸入地名／揀酒店搜尋）。',
+    };
+  }
+
+  try {
+    // Fast Wi-Fi/cell positioning first (resolves in <1s indoors and on macOS/iOS)
+    const pos = await getBrowserPositionOnce(
+      {
+        enableHighAccuracy: false,
+        timeout: 4500,
+        maximumAge: 120000,
+      },
+      5200
+    );
+    const point: GeoPoint = {
+      lat: pos.coords.latitude,
+      lon: pos.coords.longitude,
+    };
+    return {
+      ok: true,
+      point,
+      accuracyM: Math.round(pos.coords.accuracy || 0),
+      outsideJapan: !isPointInJapan(point),
+      source: 'gps',
+    };
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err ? Number((err as { code?: number }).code) : 0;
+
+    if (code === 1) {
+      return {
         ok: false,
-        reason: 'unsupported',
-        message: '呢部裝置／瀏覽器未支援 GPS 定位，可直接改揀「酒店／站點」搜尋。',
-      });
-      return;
+        reason: 'denied',
+        message: '瀏覽器未允許位置權限（手機請確認 Safari／Chrome 定位服務已開啟）；或者直接按下方用網絡大約位置／輸入地名搜尋。',
+      };
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    // Retry once with high accuracy if coarse positioning reported unavailable (code 2)
+    if (code === 2) {
+      try {
+        const pos2 = await getBrowserPositionOnce(
+          {
+            enableHighAccuracy: true,
+            timeout: 4000,
+            maximumAge: 60000,
+          },
+          4800
+        );
         const point: GeoPoint = {
-          lat: pos.coords.latitude,
-          lon: pos.coords.longitude,
+          lat: pos2.coords.latitude,
+          lon: pos2.coords.longitude,
         };
-        resolve({
+        return {
           ok: true,
           point,
-          accuracyM: Math.round(pos.coords.accuracy || 0),
+          accuracyM: Math.round(pos2.coords.accuracy || 0),
           outsideJapan: !isPointInJapan(point),
-        });
-      },
-      (err) => {
-        if (err.code === err.PERMISSION_DENIED) {
-          resolve({
-            ok: false,
-            reason: 'denied',
-            message: '未允許位置權限（iOS 請到「設定 → Safari／瀏覽器 → 定位服務」開啟），你亦可以直接揀酒店或行程站點搜尋。',
-          });
-          return;
-        }
-        if (err.code === err.TIMEOUT) {
-          resolve({
-            ok: false,
-            reason: 'timeout',
-            message: 'GPS 定位逾時（室內或地下街可能收唔到訊號），請重試或改揀「酒店／站點」。',
-          });
-          return;
-        }
-        resolve({
-          ok: false,
-          reason: 'unavailable',
-          message: '暫時讀取唔到裝置位置，請稍後重試或改揀「酒店／站點」搜尋。',
-        });
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 8000,
-        maximumAge: 60000,
+          source: 'gps',
+        };
+      } catch {
+        // fall through to clean error message
       }
-    );
-  });
+    }
+
+    if (code === 3) {
+      return {
+        ok: false,
+        reason: 'timeout',
+        message: 'GPS 定位無回應（內建預覽視窗或室內環境常會停用瀏覽器 GPS；用手機 Safari／Chrome 開 Vercel 正式網址即可精準定位）。',
+      };
+    }
+
+    return {
+      ok: false,
+      reason: 'unavailable',
+      message: '暫時讀取唔到裝置 GPS 位置，可按下方「網絡大約位置」或直接輸入附近車站／地名搜尋。',
+    };
+  }
+}
+
+/**
+ * Free, zero-API-key approximate IP geolocation fallback (works even in desktop webviews).
+ */
+export async function fetchApproximateIpPosition(): Promise<GpsResult> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch('https://get.geojs.io/v1/ip/geo.json', {
+      signal: controller.signal,
+    });
+    window.clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = (await res.json()) as {
+      latitude?: string;
+      longitude?: string;
+      city?: string;
+      region?: string;
+      country?: string;
+    };
+    const lat = Number.parseFloat(data.latitude ?? '');
+    const lon = Number.parseFloat(data.longitude ?? '');
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      throw new Error('Invalid GeoIP response');
+    }
+    const point: GeoPoint = { lat, lon };
+    const areaLabel = [data.city, data.region || data.country].filter(Boolean).join(' · ') || '網絡大約位置';
+    return {
+      ok: true,
+      point,
+      accuracyM: 2500,
+      outsideJapan: !isPointInJapan(point),
+      source: 'ip',
+      sourceLabel: areaLabel,
+    };
+  } catch {
+    window.clearTimeout(timer);
+    return {
+      ok: false,
+      reason: 'unavailable',
+      message: '網絡大約位置暫時讀取唔到，請直接輸入附近地名或按下方開 Google Maps 搜尋。',
+    };
+  }
+}
+
+/**
+ * Resolves a manually typed place name or pasted Google Maps link (works for both Japan and HK).
+ */
+export async function resolveManualCurrentLocation(rawInput: string): Promise<GpsResult> {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    return { ok: false, reason: 'unavailable', message: '請先輸入地名、車站名或貼上 Google Maps 連結。' };
+  }
+
+  // 1. Check if user pasted a Google Maps link with embedded coordinates
+  const parsedMaps = parseGoogleMapsShare(trimmed);
+  if (parsedMaps.coords) {
+    return {
+      ok: true,
+      point: parsedMaps.coords,
+      accuracyM: 20,
+      outsideJapan: !isPointInJapan(parsedMaps.coords),
+      source: 'manual',
+      sourceLabel: parsedMaps.title || 'Google Maps 座標',
+    };
+  }
+
+  // 2. Check built-in Japan landmark table
+  const query = parsedMaps.title || trimmed;
+  const known = resolveKnownCoords(query);
+  if (known) {
+    return {
+      ok: true,
+      point: known,
+      accuracyM: 50,
+      outsideJapan: !isPointInJapan(known),
+      source: 'manual',
+      sourceLabel: query,
+    };
+  }
+
+  // 3. OpenStreetMap Nominatim free geocoding (supports Japan, Hong Kong, anywhere)
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 6000);
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    window.clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const list = (await res.json()) as { lat?: string; lon?: string; display_name?: string }[];
+    const first = list[0];
+    if (!first?.lat || !first?.lon) {
+      return {
+        ok: false,
+        reason: 'unavailable',
+        message: `搵唔到「${query}」嘅位置，建議試下加地區名（例如「東京 新宿站」或「香港 尖沙咀」）。`,
+      };
+    }
+    const point: GeoPoint = {
+      lat: Number.parseFloat(first.lat),
+      lon: Number.parseFloat(first.lon),
+    };
+    return {
+      ok: true,
+      point,
+      accuracyM: 50,
+      outsideJapan: !isPointInJapan(point),
+      source: 'manual',
+      sourceLabel: query,
+    };
+  } catch {
+    window.clearTimeout(timer);
+    return {
+      ok: false,
+      reason: 'unavailable',
+      message: '地名搜尋暫時連線失敗，可直接按下方開 Google Maps 搜附近便利店。',
+    };
+  }
 }
 
 /**
