@@ -48,6 +48,7 @@ interface TripContextValue {
   disconnectFirebase: () => void;
   changeRoomId: (nextRoomId: string) => void;
   activeTravelerId: string;
+  hasChosenTraveler: boolean;
   setActiveTravelerId: (id: string) => void;
   updateMeta: (patch: Partial<TripMeta>) => void;
   setDays: (updater: DayPlan[] | ((prev: DayPlan[]) => DayPlan[])) => void;
@@ -77,6 +78,13 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const [isReady, setIsReady] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(adapter.getStatus());
   const [syncMessage, setSyncMessage] = useState<string | undefined>(undefined);
+  const [hasChosenTraveler, setHasChosenTraveler] = useState<boolean>(() => {
+    try {
+      return Boolean(window.localStorage.getItem(ACTIVE_TRAVELER_KEY));
+    } catch {
+      return true;
+    }
+  });
   const [activeTravelerId, setActiveTravelerIdState] = useState<string>(() => {
     try {
       return window.localStorage.getItem(ACTIVE_TRAVELER_KEY) || 'me';
@@ -148,6 +156,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
 
   const setActiveTravelerId = useCallback((id: string) => {
     setActiveTravelerIdState(id);
+    setHasChosenTraveler(true);
     try {
       window.localStorage.setItem(ACTIVE_TRAVELER_KEY, id);
     } catch {
@@ -306,6 +315,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       disconnectFirebase,
       changeRoomId,
       activeTravelerId,
+      hasChosenTraveler,
       setActiveTravelerId,
       updateMeta,
       setDays,
@@ -332,6 +342,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       disconnectFirebase,
       changeRoomId,
       activeTravelerId,
+      hasChosenTraveler,
       setActiveTravelerId,
       updateMeta,
       setDays,

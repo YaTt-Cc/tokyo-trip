@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Users } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { Masthead } from './components/Masthead';
 import { StorageSheet } from './components/StorageSheet';
-import { TripProvider } from './context/TripContext';
+import { TripProvider, useTrip } from './context/TripContext';
 import type { TabId } from './types/trip';
 import { FoodView } from './views/FoodView';
 import { ItineraryView } from './views/ItineraryView';
@@ -18,6 +19,7 @@ function readInitialTab(): TabId {
 }
 
 function AppShell() {
+  const { doc, hasChosenTraveler, setActiveTravelerId } = useTrip();
   const [activeTab, setActiveTab] = useState<TabId>(readInitialTab);
   const [storageOpen, setStorageOpen] = useState(false);
 
@@ -41,6 +43,27 @@ function AppShell() {
         <Masthead onOpenStorage={() => setStorageOpen(true)} />
 
         <main className="app-main">
+          {!hasChosenTraveler && doc.meta.travelers.length > 1 && (
+            <section className="traveler-welcome-bar" aria-label="首次選擇旅伴身份">
+              <div className="traveler-welcome-text">
+                <Users size={15} strokeWidth={1.75} style={{ flexShrink: 0, color: 'var(--indigo)' }} />
+                <span>先揀你係邊位旅伴，投票同記帳會自動套用：</span>
+              </div>
+              <div className="traveler-welcome-actions">
+                {doc.meta.travelers.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className="btn btn--outline btn--sm"
+                    onClick={() => setActiveTravelerId(t.id)}
+                  >
+                    我係「{t.name}」
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
           {activeTab === 'itinerary' && <ItineraryView />}
 
           {activeTab === 'food' && <FoodView />}

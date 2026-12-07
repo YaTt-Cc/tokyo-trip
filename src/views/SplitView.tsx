@@ -637,7 +637,7 @@ export function SplitView() {
             </div>
             <div className="calc-result-cell">
               <span className="calc-result-label">退稅慳到</span>
-              <span className="calc-result-jpy" style={{ color: 'var(--accent)' }}>
+              <span className="calc-result-jpy" style={{ color: 'var(--accent-ink)' }}>
                 {formatJpy(taxFree.taxSavedJpy)}
               </span>
               <span className="calc-result-hkd">≈ {formatHkd(taxFree.taxSavedHkd)}</span>

@@ -140,7 +140,7 @@
 
 .tag--accent {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .tag--indigo {
@@ -155,7 +155,7 @@
 
 .tag--ochre {
   background-color: var(--ochre-soft);
-  color: var(--ochre);
+  color: var(--ochre-ink);
 }
 
 /* Buttons */
@@ -217,6 +217,24 @@
 .btn--ghost:hover:not(:disabled) {
   background-color: var(--paper-tint);
   color: var(--ink);
+}
+
+.btn--danger-ghost {
+  background-color: transparent;
+  color: var(--accent-ink);
+  border: 1px solid rgba(158, 45, 25, 0.3);
+}
+
+.btn--danger-ghost:hover:not(:disabled) {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-ink);
+}
+
+.confirm-delete-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .btn--sm {

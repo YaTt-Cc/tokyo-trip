@@ -116,8 +116,8 @@
 
 .budget-carry-foot--over {
   background-color: var(--accent-soft);
-  border-color: rgba(196, 62, 38, 0.35);
-  color: var(--accent);
+  border-color: rgba(158, 45, 25, 0.35);
+  color: var(--accent-ink);
 }
 
 .budget-override-list {
@@ -211,7 +211,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-base);
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .settlement-hkd {
@@ -253,7 +253,7 @@
 }
 
 .balance-pill-net--neg {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .balance-pill-sub {

@@ -124,7 +124,7 @@ export function TodoPanel() {
             <span className="colophon-key">尚待完成</span>
             <span
               className="colophon-val mono"
-              style={{ color: stats.pendingCount > 0 ? 'var(--accent)' : 'var(--pine)' }}
+              style={{ color: stats.pendingCount > 0 ? 'var(--accent-ink)' : 'var(--pine)' }}
             >
               {stats.pendingCount} 項
             </span>

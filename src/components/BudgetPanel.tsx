@@ -48,6 +48,11 @@ export function BudgetPanel({
           <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-2)', lineHeight: 1.55 }}>
             填好整趟同每日預算後，系統會自動按日期讀取「公數分帳」消費——<strong>今日慳咗自動加落聽日，用多咗自動扣落聽日</strong>，行前支出唔會扣減當地現金！
           </p>
+          {summary.totalInTripSpentJpy > 0 && (
+            <p className="mono" style={{ fontSize: 'var(--text-xs)', color: 'var(--indigo)' }}>
+              目前已記錄行程日消費 {formatJpy(summary.totalInTripSpentJpy)}（≈ {formatHkd(summary.totalInTripSpentJpy * rate)}），設定預算後會自動開始結轉。
+            </p>
+          )}
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
             <button type="button" className="btn btn--primary" onClick={onOpenEditor}>
               <SlidersHorizontal size={15} strokeWidth={1.75} />
@@ -75,7 +80,7 @@ export function BudgetPanel({
                 <span
                   className="colophon-val mono"
                   style={{
-                    color: summary.remainingTripJpy >= 0 ? 'var(--pine)' : 'var(--accent)',
+                    color: summary.remainingTripJpy >= 0 ? 'var(--pine)' : 'var(--accent-ink)',
                   }}
                 >
                   {formatJpy(summary.remainingTripJpy)}
@@ -123,7 +128,7 @@ export function BudgetPanel({
                   style={{
                     marginTop: 8,
                     fontSize: 'var(--text-xs)',
-                    color: summary.unallocatedPoolJpy > 0 ? 'var(--pine)' : 'var(--accent)',
+                    color: summary.unallocatedPoolJpy > 0 ? 'var(--pine)' : 'var(--accent-ink)',
                   }}
                 >
                   {summary.unallocatedPoolJpy > 0
@@ -150,13 +155,17 @@ export function BudgetPanel({
       {/* Day-by-Day Rollover Cards */}
       <section className="stack-sm">
         <div className="section-head">
-          <h2 className="section-title">每日預算自動結轉</h2>
-          <span className="section-meta">AUTO ROLLOVER</span>
+          <h2 className="section-title">
+            {summary.isConfigured ? '每日預算自動結轉' : '每日消費概覽（未設預算）'}
+          </h2>
+          <span className="section-meta">
+            {summary.isConfigured ? 'AUTO ROLLOVER' : 'DAILY LOG'}
+          </span>
         </div>
 
         <div className="stack-sm">
           {summary.dayRows.map((row, idx) => {
-            const isOver = row.remainingJpy < 0;
+            const isOver = summary.isConfigured && row.remainingJpy < 0;
             const isLastDay = idx === summary.dayRows.length - 1;
             const dayPct =
               row.availableJpy > 0
@@ -177,7 +186,9 @@ export function BudgetPanel({
                         Day {row.dayNumber} · {row.date.slice(5)} ({row.weekdayLabel})
                       </span>
                       <span className="tag tag--indigo">{row.region}</span>
-                      {row.isCustomBase && <span className="tag tag--ochre">自訂</span>}
+                      {summary.isConfigured && row.isCustomBase && (
+                        <span className="tag tag--ochre">自訂</span>
+                      )}
                     </div>
                   </div>
                   <button
@@ -190,94 +201,103 @@ export function BudgetPanel({
                   </button>
                 </div>
 
-                {/* 4-cell breakdown */}
-                <div className="budget-metrics-grid">
-                  <div className="budget-metric">
-                    <span className="budget-metric-label">原定預算</span>
-                    <span className="budget-metric-val mono">{formatJpy(row.baseJpy)}</span>
-                  </div>
-
-                  <div className="budget-metric">
-                    <span className="budget-metric-label">
-                      {idx === 0 ? '首日起步' : '上日結轉'}
+                {!summary.isConfigured ? (
+                  <div className="budget-carry-foot">
+                    <span style={{ color: 'var(--ink-2)' }}>
+                      當日已記消費（{row.expenseCount} 筆）
                     </span>
-                    <span
-                      className="budget-metric-val mono"
-                      style={{
-                        color:
-                          idx === 0 || row.carryInJpy === 0
-                            ? 'var(--ink-muted)'
-                            : row.carryInJpy > 0
-                            ? 'var(--pine)'
-                            : 'var(--accent)',
-                      }}
-                    >
-                      {idx === 0
-                        ? '—'
-                        : `${row.carryInJpy > 0 ? '+' : ''}${formatJpy(row.carryInJpy)}`}
+                    <span className="mono" style={{ fontWeight: 600, color: 'var(--ink)' }}>
+                      {row.spentJpy > 0
+                        ? `${formatJpy(row.spentJpy)}（≈ ${formatHkd(row.spentJpy * rate)}）`
+                        : '未有消費記錄'}
                     </span>
                   </div>
+                ) : (
+                  <>
+                    {/* 4-cell breakdown */}
+                    <div className="budget-metrics-grid">
+                      <div className="budget-metric">
+                        <span className="budget-metric-label">原定預算</span>
+                        <span className="budget-metric-val mono">{formatJpy(row.baseJpy)}</span>
+                      </div>
 
-                  <div className="budget-metric">
-                    <span className="budget-metric-label">今日可用</span>
-                    <span
-                      className="budget-metric-val mono"
-                      style={{
-                        fontWeight: 700,
-                        color: row.availableJpy < 0 ? 'var(--accent)' : 'var(--ink)',
-                      }}
-                    >
-                      {formatJpy(row.availableJpy)}
-                    </span>
-                  </div>
+                      <div className="budget-metric">
+                        <span className="budget-metric-label">
+                          {idx === 0 ? '首日起步' : '上日結轉'}
+                        </span>
+                        <span
+                          className="budget-metric-val mono"
+                          style={{
+                            color:
+                              idx === 0 || row.carryInJpy === 0
+                                ? 'var(--ink-muted)'
+                                : row.carryInJpy > 0
+                                ? 'var(--pine)'
+                                : 'var(--accent-ink)',
+                          }}
+                        >
+                          {idx === 0
+                            ? '—'
+                            : `${row.carryInJpy > 0 ? '+' : ''}${formatJpy(row.carryInJpy)}`}
+                        </span>
+                      </div>
 
-                  <div className="budget-metric">
-                    <span className="budget-metric-label">
-                      已用（{row.expenseCount} 筆）
-                    </span>
-                    <span className="budget-metric-val mono">{formatJpy(row.spentJpy)}</span>
-                  </div>
-                </div>
+                      <div className="budget-metric">
+                        <span className="budget-metric-label">今日可用</span>
+                        <span
+                          className="budget-metric-val mono"
+                          style={{
+                            fontWeight: 700,
+                            color: row.availableJpy < 0 ? 'var(--accent-ink)' : 'var(--ink)',
+                          }}
+                        >
+                          {formatJpy(row.availableJpy)}
+                        </span>
+                      </div>
 
-                {/* Progress bar */}
-                {summary.isConfigured && (
-                  <div className="budget-bar-track budget-bar-track--sm" aria-hidden="true">
+                      <div className="budget-metric">
+                        <span className="budget-metric-label">
+                          已用（{row.expenseCount} 筆）
+                        </span>
+                        <span className="budget-metric-val mono">{formatJpy(row.spentJpy)}</span>
+                      </div>
+                    </div>
+
+                    {/* Progress bar */}
+                    <div className="budget-bar-track budget-bar-track--sm" aria-hidden="true">
+                      <div
+                        className={`budget-bar-fill ${isOver ? 'budget-bar-fill--over' : ''}`}
+                        style={{ width: `${dayPct}%` }}
+                      />
+                    </div>
+
+                    {/* Carry-forward footer */}
                     <div
-                      className={`budget-bar-fill ${isOver ? 'budget-bar-fill--over' : ''}`}
-                      style={{ width: `${dayPct}%` }}
-                    />
-                  </div>
+                      className={`budget-carry-foot ${
+                        isOver ? 'budget-carry-foot--over' : 'budget-carry-foot--surplus'
+                      }`}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        {isOver ? (
+                          <ArrowDownRight size={14} strokeWidth={2} />
+                        ) : (
+                          <ArrowUpRight size={14} strokeWidth={2} />
+                        )}
+                        {isLastDay
+                          ? isOver
+                            ? '旅程最終超支'
+                            : '旅程最終現金結餘'
+                          : isOver
+                          ? `超支扣落 Day ${row.dayNumber + 1}`
+                          : `餘額加落 Day ${row.dayNumber + 1}`}
+                      </span>
+                      <span className="mono" style={{ fontWeight: 700 }}>
+                        {row.remainingJpy > 0 ? '+' : ''}
+                        {formatJpy(row.remainingJpy)}（{formatHkd(row.remainingJpy * rate)}）
+                      </span>
+                    </div>
+                  </>
                 )}
-
-                {/* Carry-forward footer */}
-                <div
-                  className={`budget-carry-foot ${
-                    !summary.isConfigured
-                      ? ''
-                      : isOver
-                      ? 'budget-carry-foot--over'
-                      : 'budget-carry-foot--surplus'
-                  }`}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    {isOver ? (
-                      <ArrowDownRight size={14} strokeWidth={2} />
-                    ) : (
-                      <ArrowUpRight size={14} strokeWidth={2} />
-                    )}
-                    {isLastDay
-                      ? isOver
-                        ? '旅程最終超支'
-                        : '旅程最終現金結餘'
-                      : isOver
-                      ? `超支扣落 Day ${row.dayNumber + 1}`
-                      : `餘額加落 Day ${row.dayNumber + 1}`}
-                  </span>
-                  <span className="mono" style={{ fontWeight: 700 }}>
-                    {row.remainingJpy > 0 ? '+' : ''}
-                    {formatJpy(row.remainingJpy)}（{formatHkd(row.remainingJpy * rate)}）
-                  </span>
-                </div>
               </article>
             );
           })}

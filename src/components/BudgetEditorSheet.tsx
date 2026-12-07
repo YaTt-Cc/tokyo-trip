@@ -270,7 +270,7 @@ export function BudgetEditorSheet({
                 {formatJpy(allocatedSumJpy)}（≈ {formatHkd(allocatedSumJpy * rate)}）
               </span>
               {totalJpy > 0 && totalJpy !== allocatedSumJpy && (
-                <div style={{ marginTop: 2, color: totalJpy > allocatedSumJpy ? 'var(--pine)' : 'var(--accent)' }}>
+                <div style={{ marginTop: 2, color: totalJpy > allocatedSumJpy ? 'var(--pine)' : 'var(--accent-ink)' }}>
                   {totalJpy > allocatedSumJpy
                     ? `尚有 ${formatJpy(totalJpy - allocatedSumJpy)} 未分配備用現金`
                     : `7 日合計超出總預算 ${formatJpy(allocatedSumJpy - totalJpy)}`}

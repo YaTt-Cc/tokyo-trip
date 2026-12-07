@@ -57,6 +57,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmSplitDays, setConfirmSplitDays] = useState(false);
+  const [confirmRemoveTravelerId, setConfirmRemoveTravelerId] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -131,11 +132,16 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
 
   const handleRemoveTraveler = (id: string) => {
     if (doc.meta.travelers.length <= 1) return;
+    if (confirmRemoveTravelerId !== id) {
+      setConfirmRemoveTravelerId(id);
+      return;
+    }
     const next = doc.meta.travelers.filter((t) => t.id !== id);
     updateMeta({ travelers: next });
     if (activeTravelerId === id && next[0]) {
       setActiveTravelerId(next[0].id);
     }
+    setConfirmRemoveTravelerId(null);
   };
 
   const handleDownloadBackup = () => {
@@ -426,10 +432,28 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
                       <button
                         type="button"
                         onClick={() => handleRemoveTraveler(t.id)}
-                        aria-label={`移除 ${t.name}`}
-                        style={{ opacity: 0.7, display: 'inline-flex' }}
+                        aria-label={
+                          confirmRemoveTravelerId === t.id
+                            ? `再按一次確認移除 ${t.name}`
+                            : `移除 ${t.name}`
+                        }
+                        style={{
+                          opacity: confirmRemoveTravelerId === t.id ? 1 : 0.75,
+                          color:
+                            confirmRemoveTravelerId === t.id
+                              ? isSelected
+                                ? 'var(--paper-card)'
+                                : 'var(--accent-ink)'
+                              : 'inherit',
+                          fontWeight: confirmRemoveTravelerId === t.id ? 700 : 500,
+                          fontSize: 'var(--text-xs)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 3,
+                        }}
                       >
-                        <Trash2 size={11} strokeWidth={1.75} />
+                        <Trash2 size={12} strokeWidth={1.75} />
+                        {confirmRemoveTravelerId === t.id && <span>確認?</span>}
                       </button>
                     )}
                   </span>

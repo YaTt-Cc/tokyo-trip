@@ -151,7 +151,7 @@ export function ShoppingView() {
           onClick={() => setListMode('todo')}
         >
           <ClipboardCheck size={15} strokeWidth={1.75} />
-          待辦 To-Do ({pendingTodosCount})
+          待辦 To-Do（{pendingTodosCount > 0 ? `餘 ${pendingTodosCount}` : '完成'}）
         </button>
         <button
           type="button"
@@ -161,7 +161,7 @@ export function ShoppingView() {
           onClick={() => setListMode('tobuy')}
         >
           <ShoppingBag size={15} strokeWidth={1.75} />
-          手信 To-Buy ({pendingBuyCount})
+          手信 To-Buy（{pendingBuyCount > 0 ? `餘 ${pendingBuyCount}` : '買齊'}）
         </button>
       </div>
 
@@ -188,6 +188,12 @@ export function ShoppingView() {
             <div className="shop-progress-bar" aria-hidden="true">
               <div className="shop-progress-fill" style={{ width: `${stats.pct}%` }} />
             </div>
+            <span
+              className="mono"
+              style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', display: 'block', marginTop: 4 }}
+            >
+              尚待購買 {pendingBuyCount} 件（已完成 {stats.pct}%）
+            </span>
           </div>
 
           <div className="colophon-cell">

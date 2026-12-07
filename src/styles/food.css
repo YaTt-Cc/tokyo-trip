@@ -264,8 +264,8 @@
 }
 
 .vote-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
 }
 
 .vote-btn--voted {

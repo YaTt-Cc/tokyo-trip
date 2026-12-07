@@ -236,9 +236,9 @@
 }
 
 .weather-ext-pill--spot {
-  border-color: rgba(196, 62, 38, 0.35);
+  border-color: rgba(158, 45, 25, 0.35);
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .weather-ext-pill--spot:hover {
@@ -504,8 +504,8 @@
 }
 
 .map-chip:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
   background-color: var(--accent-soft);
 }
 
@@ -595,7 +595,7 @@
 }
 
 .transit-connector-link:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: underline;
 }
 

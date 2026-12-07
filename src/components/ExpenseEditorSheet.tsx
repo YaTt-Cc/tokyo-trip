@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Check, Receipt, Trash2, X } from 'lucide-react';
+import { Check, Receipt, X } from 'lucide-react';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 import type { ExpenseItem, Traveler } from '../types/trip';
 import { EXPENSE_CATEGORIES, formatHkd } from '../utils/finance';
 
@@ -278,18 +279,13 @@ export function ExpenseEditorSheet({
             </div>
 
             {initialExpense && onDelete && (
-              <button
-                type="button"
-                className="btn btn--ghost"
-                style={{ color: 'var(--accent)', borderColor: 'var(--accent-soft)' }}
-                onClick={() => {
+              <ConfirmDeleteButton
+                resetKey={`${open}-${initialExpense.id}`}
+                onConfirm={() => {
                   onDelete(initialExpense.id);
                   onClose();
                 }}
-              >
-                <Trash2 size={14} strokeWidth={1.75} />
-                刪除
-              </button>
+              />
             )}
           </div>
         </form>
