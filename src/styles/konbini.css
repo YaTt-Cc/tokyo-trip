@@ -80,6 +80,50 @@
   white-space: nowrap;
 }
 
+.konbini-gmaps-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--indigo);
+  background-color: var(--indigo-soft);
+}
+
+.konbini-gmaps-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--indigo);
+  line-height: 1.35;
+}
+
+.konbini-gmaps-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(31, 62, 88, 0.28);
+  background-color: var(--paper-card);
+  color: var(--indigo);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.konbini-gmaps-pill:hover {
+  background-color: var(--indigo);
+  border-color: var(--indigo);
+  color: var(--paper-card);
+}
+
 .konbini-brand-strip::-webkit-scrollbar {
   display: none;
 }

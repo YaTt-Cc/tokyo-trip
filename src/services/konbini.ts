@@ -47,12 +47,12 @@ export const KONBINI_BRAND_META: Record<
 
 const OVERPASS_ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
-const CACHE_PREFIX = 'tokyo_note_konbini_v2_';
-const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const CACHE_PREFIX = 'tokyo_note_konbini_v3_';
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours (stores rarely move during a 7-day trip)
 
 interface OverpassElement {
   type: 'node' | 'way' | 'relation';
@@ -192,37 +192,82 @@ function writeCache(key: string, stores: NearbyKonbini[], fetchedAt: string): vo
   }
 }
 
-async function queryOverpass(query: string): Promise<OverpassResponse> {
-  let lastError: unknown = new Error('Overpass 查詢失敗');
+async function fetchSingleOverpass(
+  endpoint: string,
+  query: string,
+  timeoutMs: number,
+  externalSignal?: AbortSignal
+): Promise<OverpassResponse> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  const onExternalAbort = () => controller.abort();
+  externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
 
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 9000);
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-        },
-        body: `data=${encodeURIComponent(query)}`,
-        signal: controller.signal,
-      });
-      window.clearTimeout(timer);
-      if (!res.ok) {
-        lastError = new Error(`HTTP ${res.status}`);
-        continue;
-      }
-      const data = (await res.json()) as OverpassResponse;
-      if (data && Array.isArray(data.elements)) {
-        return data;
-      }
-    } catch (err) {
-      window.clearTimeout(timer);
-      lastError = err;
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+      },
+      body: `data=${encodeURIComponent(query)}`,
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
     }
+    const data = (await res.json()) as OverpassResponse;
+    if (data && Array.isArray(data.elements)) {
+      return data;
+    }
+    throw new Error('Malformed Overpass JSON');
+  } finally {
+    window.clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
   }
+}
 
-  throw lastError;
+/**
+ * Staggered-race Overpass query: tries primary immediately, starts fast backup mirror
+ * if primary hasn't answered within 1.4s (or fails fast), cutting worst-case wait to ~7s.
+ */
+async function queryOverpass(query: string): Promise<OverpassResponse> {
+  const winnerController = new AbortController();
+
+  const attempt = (idx: number, delayMs: number): Promise<OverpassResponse> =>
+    new Promise((resolve, reject) => {
+      const start = () => {
+        if (winnerController.signal.aborted) {
+          reject(new Error('Aborted'));
+          return;
+        }
+        fetchSingleOverpass(OVERPASS_ENDPOINTS[idx], query, 6500, winnerController.signal)
+          .then((res) => {
+            winnerController.abort();
+            resolve(res);
+          })
+          .catch(reject);
+      };
+
+      if (delayMs <= 0) {
+        start();
+      } else {
+        const t = window.setTimeout(start, delayMs);
+        winnerController.signal.addEventListener(
+          'abort',
+          () => {
+            window.clearTimeout(t);
+            reject(new Error('Aborted'));
+          },
+          { once: true }
+        );
+      }
+    });
+
+  return Promise.any([
+    attempt(0, 0),
+    attempt(1, 1400),
+    attempt(2, 2600),
+  ]);
 }
 
 /**
@@ -243,10 +288,9 @@ export async function fetchNearbyKonbini(
   }
 
   const overpassQuery = [
-    '[out:json][timeout:10];',
+    '[out:json][timeout:8];',
     '(',
-    `  node["shop"="convenience"](around:${safeRadius},${origin.lat},${origin.lon});`,
-    `  way["shop"="convenience"](around:${safeRadius},${origin.lat},${origin.lon});`,
+    `  nwr["shop"~"^(convenience|kiosk)$"](around:${safeRadius},${origin.lat},${origin.lon});`,
     ');',
     'out center 45;',
   ].join('\n');
@@ -604,13 +648,23 @@ export function buildKonbiniPinUrl(store: NearbyKonbini): string {
 }
 
 /**
- * Zero-failure Google Maps nearby convenience store fallback link.
+ * Zero-failure Google Maps nearby convenience store direct link.
+ * Automatically uses Japanese keyword in Japan and Chinese keyword outside Japan.
  */
 export function buildGoogleMapsNearbyKonbiniUrl(
   point?: GeoPoint | null,
   brand: KonbiniBrand | 'all' = 'all'
 ): string {
-  const q = brand === 'all' ? 'コンビニ' : KONBINI_BRAND_META[brand].mapsQuery;
+  const inJapan = point ? isPointInJapan(point) : true;
+  let q: string;
+  if (brand === 'all') {
+    q = inJapan ? 'コンビニ' : '便利店';
+  } else if (brand === 'seven' && !inJapan) {
+    q = '7-Eleven';
+  } else {
+    q = KONBINI_BRAND_META[brand].mapsQuery;
+  }
+
   if (point) {
     return `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${point.lat},${point.lon},16z`;
   }

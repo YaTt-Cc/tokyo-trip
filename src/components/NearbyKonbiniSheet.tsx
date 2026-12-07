@@ -80,7 +80,8 @@ export function NearbyKonbiniSheet({
         const point =
           resolveKnownCoords({
             mapsUrl: day.hotelMapsUrl,
-            mapsQuery: day.hotelAddressJp || day.hotelName,
+            mapsQuery: day.hotelName,
+            jpName: day.hotelAddressJp,
             title: day.hotelName,
             area: day.region,
           }) ??
@@ -268,6 +269,7 @@ export function NearbyKonbiniSheet({
     if (!open || !activePoint) return;
     let cancelled = false;
 
+    setStores([]);
     setLoadingStores(true);
     setSearchError(null);
     fetchNearbyKonbini(activePoint, radiusM)
@@ -515,8 +517,37 @@ export function NearbyKonbiniSheet({
             </div>
           </div>
 
+          {/* Always-Ready 1-Tap Google Maps Quick Launch Strip (100% reliable in Japan & HK) */}
+          <div className="konbini-gmaps-strip" aria-label="一鍵直開 Google Maps 搜附近便利店">
+            <div className="konbini-gmaps-label">
+              <MapPin size={12} strokeWidth={1.85} style={{ color: 'var(--indigo)', flexShrink: 0 }} />
+              <span>一鍵直開 Google Maps（100% 齊全＋即時營業時間）</span>
+            </div>
+            <div className="konbini-brand-strip">
+              {(
+                [
+                  { id: 'all', label: '全部便利店' },
+                  { id: 'seven', label: '7-Eleven' },
+                  { id: 'lawson', label: 'Lawson' },
+                  { id: 'familymart', label: 'FamilyMart' },
+                ] as const
+              ).map((item) => (
+                <a
+                  key={item.id}
+                  href={buildGoogleMapsNearbyKonbiniUrl(activePoint, item.id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="konbini-gmaps-pill"
+                >
+                  <span>{item.label}</span>
+                  <ExternalLink size={11} strokeWidth={1.75} />
+                </a>
+              ))}
+            </div>
+          </div>
+
           {/* Brand Filter Chips */}
-          {activePoint && stores.length > 0 && (
+          {!loadingStores && activePoint && stores.length > 0 && (
             <div className="konbini-brand-strip" role="group" aria-label="按便利店品牌篩選">
               <button
                 type="button"
