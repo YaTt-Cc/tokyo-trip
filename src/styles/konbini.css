@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nearby Convenience Store (Konbini) Finder Sheet
+   Nearby Convenience Store (Konbini) Google Maps Launcher Sheet
    ========================================================================== */
 
 .konbini-mode-bar {
@@ -37,19 +37,7 @@
   font-weight: 600;
   color: var(--ink);
   min-width: 0;
-}
-
-.konbini-manual-form {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.konbini-manual-input {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--text-xs);
-  padding: 8px 10px;
+  line-height: 1.4;
 }
 
 .konbini-controls-row {
@@ -63,184 +51,76 @@
 .konbini-radius-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-.konbini-brand-strip {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
+  flex-wrap: wrap;
 }
 
-.konbini-brand-strip .chip {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.konbini-gmaps-strip {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.konbini-manual-input {
+  font-size: var(--text-sm);
   padding: 9px 11px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--indigo);
-  background-color: var(--indigo-soft);
 }
 
-.konbini-gmaps-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--indigo);
-  line-height: 1.35;
-}
-
-.konbini-gmaps-pill {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 6px 11px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(31, 62, 88, 0.28);
-  background-color: var(--paper-card);
-  color: var(--indigo);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
+.konbini-primary-launch {
+  width: 100%;
+  min-height: 44px;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
-.konbini-gmaps-pill:hover {
-  background-color: var(--indigo);
-  border-color: var(--indigo);
-  color: var(--paper-card);
-}
-
-.konbini-brand-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.konbini-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.konbini-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--rule);
-  background-color: var(--paper-card);
-}
-
-.konbini-card-head {
+.konbini-target-line {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.konbini-card-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.konbini-card-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 4px;
-}
-
-.konbini-card-name {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.35;
-  word-break: break-word;
-}
-
-.konbini-card-addr {
-  margin-top: 2px;
+  gap: 5px;
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--ink-2);
   line-height: 1.4;
 }
 
-.konbini-distance-box {
-  flex-shrink: 0;
-  text-align: right;
-  padding: 4px 8px;
-  border-radius: var(--radius-xs);
-  background-color: var(--paper);
-  border: 1px solid var(--rule);
-}
-
-.konbini-distance-m {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.25;
-}
-
-.konbini-distance-walk {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--indigo);
-  margin-top: 1px;
-  white-space: nowrap;
-}
-
-.konbini-card-actions {
-  display: flex;
-  align-items: center;
+.konbini-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
 }
 
-.konbini-card-actions a,
-.konbini-fallback-bar a,
-.konbini-empty-box a {
-  text-decoration: none;
-}
-
-.konbini-empty-box {
-  padding: 18px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px dashed var(--rule);
-  background-color: var(--paper);
-  text-align: center;
+.konbini-brand-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--text-sm);
-  color: var(--ink-2);
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 68px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background-color: var(--paper-card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
 }
 
-.konbini-fallback-bar {
+.konbini-brand-card:hover {
+  border-color: var(--ink);
+  background-color: var(--paper);
+}
+
+.konbini-brand-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--rule);
+  gap: 6px;
+}
+
+.konbini-brand-card-sub {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.konbini-footnote {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.5;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule-subtle);
 }
 
 .konbini-utility-btn {

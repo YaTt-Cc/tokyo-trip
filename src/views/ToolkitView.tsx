@@ -355,7 +355,7 @@ export function ToolkitView() {
                   自動搜尋附近便利店（7-Eleven / Lawson / FamilyMart）
                 </div>
                 <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', marginTop: 2 }}>
-                  即時 GPS 定位或揀 6 晚酒店附近，自動計距離、步行分鐘同開 Google Maps 導航
+                  一鍵直開 Google Maps 查我而家位置或 6 晚酒店附近（100% 齊全＋即時營業時間）
                 </div>
               </div>
               <LocateFixed size={16} strokeWidth={1.75} style={{ color: 'var(--indigo)', flexShrink: 0 }} />
