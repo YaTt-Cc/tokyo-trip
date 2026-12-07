@@ -11,6 +11,7 @@ import './styles/split.css';
 import './styles/shopping.css';
 import './styles/toolkit.css';
 import './styles/konbini.css';
+import './styles/luggage.css';
 import { App } from './App';
 
 registerServiceWorker();

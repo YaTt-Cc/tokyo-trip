@@ -8,10 +8,12 @@ import {
   createDefaultTodos,
   createDefaultToolkit,
 } from './csvTripSeeds';
+import { createDefaultLuggageData } from '../utils/luggage';
 
 export {
   createDefaultBudget,
   createDefaultFoodSpots,
+  createDefaultLuggageData,
   createDefaultPhraseCards,
   createDefaultSouvenirs,
   createDefaultTaxiCards,
@@ -19,7 +21,7 @@ export {
   createDefaultToolkit,
 };
 
-export const CURRENT_SCHEMA_VERSION = 6;
+export const CURRENT_SCHEMA_VERSION = 7;
 
 /**
  * Confirmed 7-day itinerary strictly structured as 1 Card = 1 Exact Google Maps Location,
@@ -598,6 +600,7 @@ export function createDefaultTripDocument(): TripDocument {
     souvenirs: createDefaultSouvenirs(),
     budget: createDefaultBudget(),
     todos: createDefaultTodos(),
+    luggage: createDefaultLuggageData(),
     toolkit: createDefaultToolkit(),
   };
 }

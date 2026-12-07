@@ -2,6 +2,7 @@ import {
   createConfirmedTokyoDays,
   createDefaultBudget,
   createDefaultFoodSpots,
+  createDefaultLuggageData,
   createDefaultPhraseCards,
   createDefaultSouvenirs,
   createDefaultTaxiCards,
@@ -87,6 +88,7 @@ export function upgradeToLatestSchema(doc: TripDocument): TripDocument {
   const mergedBudget = doc.budget ?? createDefaultBudget();
   const mergedTodos =
     Array.isArray(doc.todos) && doc.todos.length > 0 ? doc.todos : createDefaultTodos();
+  const mergedLuggage = doc.luggage ?? createDefaultLuggageData();
 
   return {
     ...doc,
@@ -96,6 +98,7 @@ export function upgradeToLatestSchema(doc: TripDocument): TripDocument {
     souvenirs: mergedSouvenirs,
     budget: mergedBudget,
     todos: mergedTodos,
+    luggage: mergedLuggage,
     toolkit: {
       ...doc.toolkit,
       flights: mergedFlights,

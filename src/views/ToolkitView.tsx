@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BedDouble,
+  Briefcase,
   CarTaxiFront,
   Check,
+  ChevronRight,
   Copy,
   Edit3,
   ExternalLink,
@@ -18,6 +20,7 @@ import {
   Store,
   X,
 } from 'lucide-react';
+import { LuggageSheet } from '../components/LuggageSheet';
 import { NearbyKonbiniSheet } from '../components/NearbyKonbiniSheet';
 import {
   ToolkitEditorSheet,
@@ -25,6 +28,7 @@ import {
 } from '../components/ToolkitEditorSheet';
 import { useTrip } from '../context/TripContext';
 import type { FlightInfo, PhraseCard, TaxiCard } from '../types/trip';
+import { getEffectiveLuggageData } from '../utils/luggage';
 import { buildPlaceLink } from '../utils/maps';
 
 type ToolkitSection = 'overview' | 'taxi' | 'phrases';
@@ -50,7 +54,11 @@ export function ToolkitView() {
   const [fullscreen, setFullscreen] = useState<FullscreenPayload>(null);
   const [editorTarget, setEditorTarget] = useState<ToolkitEditorTarget>(null);
   const [konbiniSheetOpen, setKonbiniSheetOpen] = useState(false);
+  const [luggageSheetOpen, setLuggageSheetOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const storedLockersCount = getEffectiveLuggageData(doc.luggage).activeLockers.filter(
+    (l) => l.status === 'stored'
+  ).length;
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -361,6 +369,35 @@ export function ToolkitView() {
               <LocateFixed size={16} strokeWidth={1.75} style={{ color: 'var(--indigo)', flexShrink: 0 }} />
             </button>
 
+            <button
+              type="button"
+              className="utility-link-row konbini-utility-btn"
+              onClick={() => setLuggageSheetOpen(true)}
+            >
+              <div>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontSize: 'var(--text-sm)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <Briefcase size={15} strokeWidth={1.75} style={{ color: 'var(--indigo)', flexShrink: 0 }} />
+                  <span>7 日行李路線與儲物櫃備忘</span>
+                  {storedLockersCount > 0 && (
+                    <span className="tag tag--accent">寄存中 {storedLockersCount}</span>
+                  )}
+                </div>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', marginTop: 2 }}>
+                  一目了然每日擺酒店／東京站＆輕井澤 Locker、記低櫃號與 Suica（雙人同步）
+                </div>
+              </div>
+              <ChevronRight size={16} strokeWidth={1.75} style={{ color: 'var(--indigo)', flexShrink: 0 }} />
+            </button>
+
             <a
               href="https://www.vjw.digital.go.jp/"
               target="_blank"
@@ -667,6 +704,14 @@ export function ToolkitView() {
         initialMode="gps"
         days={doc.days}
         onClose={() => setKonbiniSheetOpen(false)}
+      />
+
+      <LuggageSheet
+        open={luggageSheetOpen}
+        initialDayId={doc.days[0]?.id ?? 'day-1'}
+        initialTab="overview"
+        days={doc.days}
+        onClose={() => setLuggageSheetOpen(false)}
       />
     </div>
   );

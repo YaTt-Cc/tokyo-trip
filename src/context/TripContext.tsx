@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createDefaultTripDocument } from '../data/defaultTrip';
+import { getEffectiveLuggageData } from '../utils/luggage';
 import {
   clearFirebaseConfig,
   createStorageAdapter,
@@ -30,6 +31,7 @@ import type {
   ToolkitData,
   TripBudget,
   TripDocument,
+  TripLuggageData,
   TripMeta,
 } from '../types/trip';
 
@@ -57,6 +59,7 @@ interface TripContextValue {
   setSouvenirs: (updater: SouvenirItem[] | ((prev: SouvenirItem[]) => SouvenirItem[])) => void;
   setBudget: (updater: TripBudget | ((prev: TripBudget) => TripBudget)) => void;
   setTodos: (updater: TodoItem[] | ((prev: TodoItem[]) => TodoItem[])) => void;
+  setLuggage: (updater: TripLuggageData | ((prev: TripLuggageData) => TripLuggageData)) => void;
   setToolkit: (updater: ToolkitData | ((prev: ToolkitData) => ToolkitData)) => void;
   exportBackupJson: () => string;
   importBackupJson: (raw: string) => { ok: boolean; error?: string };
@@ -262,6 +265,19 @@ export function TripProvider({ children }: { children: ReactNode }) {
     [commit]
   );
 
+  const setLuggage = useCallback(
+    (updater: TripLuggageData | ((prev: TripLuggageData) => TripLuggageData)) => {
+      commit((prev) => {
+        const current = getEffectiveLuggageData(prev.luggage);
+        return {
+          ...prev,
+          luggage: typeof updater === 'function' ? updater(current) : updater,
+        };
+      });
+    },
+    [commit]
+  );
+
   const setToolkit = useCallback(
     (updater: ToolkitData | ((prev: ToolkitData) => ToolkitData)) => {
       commit((prev) => ({
@@ -324,6 +340,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setSouvenirs,
       setBudget,
       setTodos,
+      setLuggage,
       setToolkit,
       exportBackupJson,
       importBackupJson,
@@ -351,6 +368,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setSouvenirs,
       setBudget,
       setTodos,
+      setLuggage,
       setToolkit,
       exportBackupJson,
       importBackupJson,

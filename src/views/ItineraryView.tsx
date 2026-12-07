@@ -3,11 +3,14 @@ import {
   ArrowDown,
   ArrowUp,
   BedDouble,
+  Briefcase,
   Check,
+  ChevronRight,
   Clock,
   Copy,
   Edit3,
   ExternalLink,
+  KeyRound,
   MapPin,
   Navigation,
   Plus,
@@ -15,6 +18,7 @@ import {
 } from 'lucide-react';
 import { HotelEditorSheet } from '../components/HotelEditorSheet';
 import { ItemEditorSheet } from '../components/ItemEditorSheet';
+import { LuggageSheet } from '../components/LuggageSheet';
 import { NearbyKonbiniSheet } from '../components/NearbyKonbiniSheet';
 import {
   TransitTimeSheet,
@@ -24,6 +28,7 @@ import {
 import { WeatherStrip } from '../components/WeatherStrip';
 import { useTrip } from '../context/TripContext';
 import type { ItineraryCategory, ItineraryItem, TravelMode } from '../types/trip';
+import { getEffectiveLuggageData, LUGGAGE_MODE_META } from '../utils/luggage';
 import {
   buildPlaceLink,
   buildReturnToHotelUrl,
@@ -59,6 +64,7 @@ export function ItineraryView() {
   const [itemSheetOpen, setItemSheetOpen] = useState(false);
   const [hotelSheetOpen, setHotelSheetOpen] = useState(false);
   const [konbiniSheetOpen, setKonbiniSheetOpen] = useState(false);
+  const [luggageSheetOpen, setLuggageSheetOpen] = useState(false);
   const [transitSheetTarget, setTransitSheetTarget] = useState<TransitSheetTarget>(null);
   const [copiedDay, setCopiedDay] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -124,6 +130,9 @@ export function ItineraryView() {
   }
 
   const hotelNav = buildReturnToHotelUrl(currentDay);
+  const luggageData = getEffectiveLuggageData(doc.luggage);
+  const dayLuggage = luggageData.dayPlans[currentDay.id];
+  const storedLockers = luggageData.activeLockers.filter((l) => l.status === 'stored');
 
   const handleSaveItem = (saved: ItineraryItem) => {
     const isEditing = currentDay.items.some((it) => it.id === saved.id);
@@ -340,6 +349,44 @@ export function ItineraryView() {
           )}
         </div>
       </div>
+
+      {/* Daily At-a-Glance Luggage & Coin-Locker Strip */}
+      {dayLuggage && (
+        <button
+          type="button"
+          className={`luggage-strip ${storedLockers.length > 0 ? 'luggage-strip--stored' : ''}`}
+          onClick={() => setLuggageSheetOpen(true)}
+          aria-label="開啟當日行李指引與儲物櫃備忘"
+        >
+          <div className="luggage-strip-left">
+            <div className="luggage-strip-top">
+              <span className="luggage-strip-kicker">
+                <Briefcase size={13} strokeWidth={1.85} />
+                今日行李
+              </span>
+              <span className={`tag ${LUGGAGE_MODE_META[dayLuggage.mode].tagClass}`}>
+                {LUGGAGE_MODE_META[dayLuggage.mode].shortLabel}
+              </span>
+              {storedLockers.length > 0 && (
+                <span className="tag tag--accent">
+                  <KeyRound size={11} strokeWidth={1.85} />
+                  寄存中 {storedLockers.length}
+                </span>
+              )}
+            </div>
+            <div className="luggage-strip-headline">{dayLuggage.headline}</div>
+            {storedLockers.length > 0 && (
+              <div className="luggage-strip-active-alert mono">
+                待領取：{storedLockers[0].station} {storedLockers[0].exitArea}（{storedLockers[0].lockerNumber} · {storedLockers[0].paymentNote}）
+              </div>
+            )}
+          </div>
+          <span className="luggage-strip-cta">
+            <span>{storedLockers.length > 0 ? '睇櫃號' : '指引'}</span>
+            <ChevronRight size={13} strokeWidth={1.9} />
+          </span>
+        </button>
+      )}
 
       {/* Live JMA / Open-Meteo Hourly Weather + Radar Shortcut */}
       {currentDay.weatherCoords && (
@@ -570,6 +617,15 @@ export function ItineraryView() {
         initialDayId={currentDay.id}
         days={doc.days}
         onClose={() => setKonbiniSheetOpen(false)}
+      />
+
+      <LuggageSheet
+        open={luggageSheetOpen}
+        initialDayId={currentDay.id}
+        initialTab="day"
+        days={doc.days}
+        onClose={() => setLuggageSheetOpen(false)}
+        onSelectItineraryDay={(dayId) => setSelectedDayId(dayId)}
       />
     </div>
   );

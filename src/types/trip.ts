@@ -167,6 +167,47 @@ export interface ToolkitData {
   phraseCards: PhraseCard[];
 }
 
+export type LuggageActionMode =
+  | 'hotel-drop'
+  | 'locker-overnight'
+  | 'locker-day'
+  | 'carry'
+  | 'airport';
+
+export interface LuggageStep {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface DayLuggagePlan {
+  dayId: string;
+  mode: LuggageActionMode;
+  headline: string;
+  bagType: string;
+  lockerStation?: string;
+  lockerTips?: string;
+  steps: LuggageStep[];
+}
+
+export interface ActiveLockerMemo {
+  id: string;
+  station: string;
+  exitArea: string;
+  lockerNumber: string;
+  paymentNote: string;
+  dailyFeeJpy?: number;
+  storedAt: string;
+  pickupDayId?: string;
+  status: 'stored' | 'picked_up';
+  notes?: string;
+}
+
+export interface TripLuggageData {
+  dayPlans: Record<string, DayLuggagePlan>;
+  activeLockers: ActiveLockerMemo[];
+}
+
 export interface TripDocument {
   schemaVersion: number;
   updatedAt: string;
@@ -178,5 +219,6 @@ export interface TripDocument {
   souvenirs: SouvenirItem[];
   budget?: TripBudget;
   todos?: TodoItem[];
+  luggage?: TripLuggageData;
   toolkit: ToolkitData;
 }
