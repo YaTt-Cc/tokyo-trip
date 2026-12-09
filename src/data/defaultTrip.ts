@@ -323,7 +323,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           area: '輕井澤',
           category: 'sightseeing',
           transitNote: '由舊輕井澤踩單車約 10 分鐘（步行約 15 分鐘）',
-          mapsQuery: 'Kumoba Pond',
+          mapsQuery: '雲場池 長野県軽井沢町',
           mapsUrl:
             'https://www.google.com/maps/place/Kumoba+Pond/data=!4m2!3m1!1s0x601dd39b0da1b2ed:0x8af93ffd7d16f241',
           notes: '冬日倒影散步；留意地面有無薄雪結霜',
@@ -335,7 +335,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           jpName: '星野温泉・ハルニレテラス',
           area: '中輕井澤',
           category: 'onsen',
-          mapsQuery: 'HOSHINO Hot Spring',
+          mapsQuery: '星野温泉 トンボの湯 軽井沢',
           mapsUrl:
             'https://www.google.com/maps/place/HOSHINO+Hot+Spring/data=!4m2!3m1!1s0x601dd225f816fcdf:0xcbee6d529ad98ce3',
           notes: '冬季約 16:30 日落點燈；逛榆樹街小鎮飲咖啡或浸蜻蜓之湯',
@@ -387,7 +387,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           area: '長野站',
           category: 'transit',
           transitNote: '高崎站搭北陸新幹線約 45 分鐘直達長野站',
-          mapsQuery: 'Nagano Sta.',
+          mapsQuery: '長野駅',
           mapsUrl:
             'https://www.google.com/maps/place/Nagano+Sta./data=!4m2!3m1!1s0x601d8692c1cbdd4b:0x3cc38bbed6d2aa1f',
           notes: '行李可先放長野知豪酒店（善光寺口行 5 分鐘），再到東口搭雪猴急行巴士',
@@ -423,7 +423,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           jpName: 'チサン グランド 長野',
           area: '長野站旁',
           category: 'hotel',
-          mapsQuery: '長野知豪酒店',
+          mapsQuery: 'チサン グランド 長野',
           mapsUrl:
             'https://www.google.com/maps/place/%E9%95%B7%E9%87%8E%E7%9F%A5%E8%B1%AA%E9%85%92%E5%BA%97/data=!4m2!3m1!1s0x601d868d287d3c1d:0xe1cfbeb7a10bfd46',
           notes: 'JR 長野站善光寺口步行約 5 分鐘',
@@ -485,7 +485,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           area: '草津・湯畑旁',
           category: 'onsen',
           transitNote: '湯畑廣場旁步行約 2 分鐘',
-          mapsQuery: 'Netsunoyu, Kusatsu',
+          mapsQuery: '熱乃湯 群馬県草津町',
           notes: '冬季場次：10:00、10:30、11:00、15:30、16:00、16:30（建議早 20 分鐘排隊買飛）',
         },
         {

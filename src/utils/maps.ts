@@ -78,14 +78,32 @@ export function parseGoogleMapsShare(rawInput: string): ParsedMapsPaste {
   };
 }
 
+const GOOGLE_MAPS_QUERY_FIXUPS: { pattern: RegExp; replacement: string }[] = [
+  { pattern: /^(?:mt\.?\s*omuro|大室山|大室山リフト)$/i, replacement: '大室山登山リフト 静岡県伊東市池672-2' },
+  { pattern: /^城崎海岸$/i, replacement: '城ヶ崎海岸 門脇つり橋 静岡県伊東市' },
+  { pattern: /^nagano\s*sta\.?$/i, replacement: '長野駅' },
+  { pattern: /^長野知豪酒店$/i, replacement: 'チサン グランド 長野' },
+  { pattern: /^hoshino\s*hot\s*spring$/i, replacement: '星野温泉 トンボの湯 軽井沢' },
+  { pattern: /^kumoba\s*pond$/i, replacement: '雲場池 長野県軽井沢町' },
+  { pattern: /^netsunoyu,\s*kusatsu$/i, replacement: '熱乃湯 群馬県草津町' },
+];
+
+function normalizeGoogleMapsQuery(raw: string): string {
+  const trimmed = raw.trim();
+  for (const rule of GOOGLE_MAPS_QUERY_FIXUPS) {
+    if (rule.pattern.test(trimmed)) return rule.replacement;
+  }
+  return trimmed;
+}
+
 /**
  * Best query string for routing from/to an itinerary item in Google Maps.
  */
 export function resolveLocationQuery(item: Pick<ItineraryItem, 'mapsQuery' | 'jpName' | 'title' | 'area'>): string {
-  if (item.mapsQuery?.trim()) return item.mapsQuery.trim();
-  if (item.jpName?.trim()) return item.jpName.trim();
+  if (item.mapsQuery?.trim()) return normalizeGoogleMapsQuery(item.mapsQuery);
+  if (item.jpName?.trim()) return normalizeGoogleMapsQuery(item.jpName);
   if (item.area?.trim()) return `${item.title} ${item.area}`.trim();
-  return item.title.trim();
+  return normalizeGoogleMapsQuery(item.title);
 }
 
 /**
