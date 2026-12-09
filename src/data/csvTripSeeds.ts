@@ -649,12 +649,12 @@ export function createDefaultTodos(): TodoItem[] {
     },
     {
       id: 'todo-jrpass',
-      title: 'Day 1 東京站 21:00 前換領 JR Pass 並劃翌日指定席',
+      title: 'Day 1 東京站 21:00 前換 JR EAST PASS 5 日券＋攞 E30449 踊子號車飛',
       stage: 'during',
       assignee: 'both',
       dueDate: '2026-12-11',
       done: false,
-      notes: '一次過劃好踴子號及北陸新幹線座位',
+      notes: '帶兩人護照正本＋Trip.com QR Code（啟用日揀 12/12–12/16），並領取 E30449（3 號車 5A/5B）及順手劃 Day 3–4 新幹線指定席',
     },
     {
       id: 'todo-meteor',
