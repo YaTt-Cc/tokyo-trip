@@ -596,6 +596,15 @@ export function createDefaultTodos(): TodoItem[] {
       notes: '留意取消條款與遲到時限',
     },
     {
+      id: 'todo-karuizawa-church',
+      title: '確認 Day 3（12/13 星期日）輕井澤高原教會「星降森林聖誕」官網預約／抽選',
+      stage: 'booking',
+      assignee: 'both',
+      dueDate: '2026-12-09',
+      done: false,
+      notes: '官網 candle.karuizawachurch.org（活動 19:30–21:30；週末可能須事前登錄或抽選）',
+    },
+    {
       id: 'todo-esim',
       title: '買定日本 eSIM／開通漫遊＋增值 Apple Pay Suica',
       stage: 'before',

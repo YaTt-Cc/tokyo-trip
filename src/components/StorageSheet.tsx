@@ -183,15 +183,22 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       setConfirmUpdateDay1(true);
       return;
     }
-    const freshDay1 = createConfirmedTokyoDays().find((d) => d.id === 'day-1');
-    if (freshDay1) {
-      setDays((prev) =>
-        prev.map((day) => (day.id === 'day-1' ? { ...day, items: freshDay1.items } : day))
-      );
-    }
+    const freshById = new Map(
+      createConfirmedTokyoDays()
+        .filter((d) => d.id === 'day-1' || d.id === 'day-2' || d.id === 'day-3')
+        .map((d) => [d.id, d])
+    );
+    setDays((prev) =>
+      prev.map((day) => {
+        const fresh = freshById.get(day.id);
+        return fresh ? { ...day, items: fresh.items } : day;
+      })
+    );
     setConfirmUpdateDay1(false);
     setErrorMsg(null);
-    setFeedback('已套用最新 Day 1 行程並同步上雲端（Day 2–7、公數、預算、美食、手信、待辦與行李紀錄全部保留）！');
+    setFeedback(
+      '已套用最新 Day 1–3 行程並同步上雲端（Day 4–7、公數、預算、美食、手信、待辦與行李紀錄全部保留）！'
+    );
   };
 
   const handleApplySplitItinerary = () => {
@@ -533,7 +540,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
                 onClick={handleApplyDay1Only}
               >
                 <RotateCcw size={15} strokeWidth={1.75} />
-                {confirmUpdateDay1 ? '再按一次確認更新 Day 1' : '只更新 Day 1 最新行程'}
+                {confirmUpdateDay1 ? '再按一次確認更新 Day 1–3' : '只更新 Day 1–3 最新行程'}
               </button>
 
               <button

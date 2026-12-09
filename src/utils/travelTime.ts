@@ -21,11 +21,16 @@ export const TRAVEL_MODE_META: Record<TravelMode, { label: string; shortLabel: s
 const KNOWN_JAPAN_COORDS: { pattern: RegExp; point: GeoPoint; label: string }[] = [
   // Specific regional & mountain landmarks FIRST (so "舊輕井澤銀座通" / "熱海銀座" never match Tokyo Ginza)
   // Karuizawa & Takasaki
-  { pattern: /舊輕井澤|旧軽井沢|sawamura.*kyukaruizawa|old\s*karuizawa|tsurutontan|つるとんたん/i, point: { lat: 36.3579, lon: 138.6345 }, label: '舊輕井澤銀座通' },
+  { pattern: /白貓單車|白ネコサイクル/i, point: { lat: 36.3446, lon: 138.6356 }, label: '白貓單車（北口）' },
+  { pattern: /舊輕井澤|旧軽井沢|sawamura.*kyukaruizawa|old\s*karuizawa|tsurutontan|つるとんたん|川上庵.*本店|淺野屋|浅野屋/i, point: { lat: 36.3579, lon: 138.6345 }, label: '舊輕井澤銀座通' },
   { pattern: /雲場池|kumoba/i, point: { lat: 36.3547, lon: 138.6256 }, label: '雲場池' },
-  { pattern: /星野|hoshino|榆樹|ハルニレ|中輕井澤/i, point: { lat: 36.3586, lon: 138.5877 }, label: '中輕井澤・星野區' },
+  { pattern: /石之教會|石の教会|內村鑑三|内村鑑三/i, point: { lat: 36.3607, lon: 138.5892 }, label: '石之教會' },
+  { pattern: /高原教會|高原教会/i, point: { lat: 36.3602, lon: 138.5887 }, label: '輕井澤高原教會' },
+  { pattern: /kera\s*池|ケラ池|星塵冰場|星降るスケート/i, point: { lat: 36.3609, lon: 138.5856 }, label: 'KERA 池星塵冰場' },
+  { pattern: /星野|hoshino|榆樹|ハルニレ|中輕井澤|村民食堂|丸山咖啡|丸山珈琲/i, point: { lat: 36.3574, lon: 138.5877 }, label: '中輕井澤・星野區' },
   { pattern: /白絲|白糸|shiraito/i, point: { lat: 36.4106, lon: 138.5919 }, label: '白絲瀑布' },
-  { pattern: /王子購物|prince\s*shopping|輕井澤站|軽井沢駅|karuizawa|osobar|輕井澤/i, point: { lat: 36.3426, lon: 138.6352 }, label: '輕井澤站・王子 Outlet' },
+  { pattern: /王子購物|プリンスショッピング|prince\s*shopping/i, point: { lat: 36.3408, lon: 138.6363 }, label: '輕井澤王子 Outlet' },
+  { pattern: /輕井澤站|軽井沢駅|karuizawa|osobar|輕井澤/i, point: { lat: 36.3426, lon: 138.6352 }, label: '輕井澤站' },
   { pattern: /hotel\s*sun|ホテルサン|高崎|takasaki/i, point: { lat: 36.3229, lon: 139.0127 }, label: '高崎' },
 
   // Izu & Atami
