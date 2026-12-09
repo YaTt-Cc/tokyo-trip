@@ -58,6 +58,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmSplitDays, setConfirmSplitDays] = useState(false);
+  const [confirmUpdateDay1, setConfirmUpdateDay1] = useState(false);
   const [confirmRemoveTravelerId, setConfirmRemoveTravelerId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -175,6 +176,22 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleApplyDay1Only = () => {
+    if (!confirmUpdateDay1) {
+      setConfirmUpdateDay1(true);
+      return;
+    }
+    const freshDay1 = createConfirmedTokyoDays().find((d) => d.id === 'day-1');
+    if (freshDay1) {
+      setDays((prev) =>
+        prev.map((day) => (day.id === 'day-1' ? { ...day, items: freshDay1.items } : day))
+      );
+    }
+    setConfirmUpdateDay1(false);
+    setErrorMsg(null);
+    setFeedback('已套用最新 Day 1 行程並同步上雲端（Day 2–7、公數、預算、美食、手信、待辦與行李紀錄全部保留）！');
   };
 
   const handleApplySplitItinerary = () => {
@@ -509,6 +526,15 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
                   className="sr-only"
                 />
               </label>
+
+              <button
+                type="button"
+                className={`btn ${confirmUpdateDay1 ? 'btn--primary' : 'btn--outline'}`}
+                onClick={handleApplyDay1Only}
+              >
+                <RotateCcw size={15} strokeWidth={1.75} />
+                {confirmUpdateDay1 ? '再按一次確認更新 Day 1' : '只更新 Day 1 最新行程'}
+              </button>
 
               <button
                 type="button"

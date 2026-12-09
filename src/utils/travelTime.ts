@@ -53,7 +53,9 @@ const KNOWN_JAPAN_COORDS: { pattern: RegExp; point: GeoPoint; label: string }[] 
   // Tokyo areas & popular spots
   { pattern: /almont|アルモント|日本橋小網|人形町|ningyocho|takeshi.*ningyocho/i, point: { lat: 35.6836, lon: 139.7824 }, label: '日本橋・人形町' },
   { pattern: /晴空塔|skytree|押上|クリスマスマーケット/i, point: { lat: 35.7101, lon: 139.8107 }, label: '東京晴空塔' },
-  { pattern: /traveler|八重洲|yaechika|東京站|東京駅|tokyo\s*station|jr\s*east|丸之內|丸の内/i, point: { lat: 35.6812, lon: 139.7671 }, label: '東京站' },
+  { pattern: /牡蠣と貝|oyster\s*and\s*shell/i, point: { lat: 35.6675, lon: 139.772 }, label: '築地（牡蠣と貝）' },
+  { pattern: /下北澤|下北沢|shimokitazawa/i, point: { lat: 35.6615, lon: 139.6682 }, label: '下北澤' },
+  { pattern: /traveler|駅たびコンシェルジュ|グランスタ|八重洲|yaechika|東京站|東京駅|tokyo\s*station|jr\s*east|丸之內|丸の内/i, point: { lat: 35.6812, lon: 139.7671 }, label: '東京站' },
   { pattern: /明治神宮|meiji\s*jingu|onodera|おのでら|表參道|表参道|omotesando|原宿|harajuku/i, point: { lat: 35.6654, lon: 139.7123 }, label: '原宿・表參道' },
   { pattern: /shibuya|澀谷|渋谷|viron|hinine/i, point: { lat: 35.658, lon: 139.7016 }, label: '澀谷' },
   { pattern: /gyutan|牛たん|牛舌|shinjuku|新宿/i, point: { lat: 35.6938, lon: 139.7006 }, label: '新宿' },
