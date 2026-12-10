@@ -273,17 +273,17 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       return next;
     });
 
-    // Refresh Day 3 24h locker guide while keeping active locker memo intact
-    const freshDay3Luggage = createDefaultLuggageData().dayPlans['day-3'];
-    if (freshDay3Luggage) {
-      setLuggage((prev) => ({
-        ...prev,
-        dayPlans: {
-          ...prev.dayPlans,
-          'day-3': freshDay3Luggage,
-        },
-      }));
-    }
+    // Refresh Day 3, 5 & 6 luggage guides while keeping active locker memo intact
+    const defaultLuggagePlans = createDefaultLuggageData().dayPlans;
+    setLuggage((prev) => ({
+      ...prev,
+      dayPlans: {
+        ...prev.dayPlans,
+        ...(defaultLuggagePlans['day-3'] ? { 'day-3': defaultLuggagePlans['day-3'] } : {}),
+        ...(defaultLuggagePlans['day-5'] ? { 'day-5': defaultLuggagePlans['day-5'] } : {}),
+        ...(defaultLuggagePlans['day-6'] ? { 'day-6': defaultLuggagePlans['day-6'] } : {}),
+      },
+    }));
 
     setConfirmUpdateDay1(false);
     setErrorMsg(null);
