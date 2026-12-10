@@ -205,31 +205,40 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       })
     );
 
-    // Safely merge Day 3 Karuizawa food picks without overwriting user-added spots
-    const day3FoodIds = new Set([
+    // Safely merge Day 3 Karuizawa & Day 4 Nagano food picks without overwriting user-added spots
+    const managedFoodIds = new Set([
       'food-csv-osobar',
       'food-csv-tsurutontan',
       'food-csv-sawamura-karuizawa',
       'food-d3-kawakamian',
       'food-d3-maruyama',
       'food-d3-sonmin',
+      'food-d4-monkey-cafe',
+      'food-d4-benibeni',
+      'food-d4-irohado',
+      'food-d4-yawataya',
+      'food-d4-meijitei',
+      'food-d4-ajigen',
+      'food-d4-kusabue',
     ]);
-    const freshDay3Foods = createDefaultFoodSpots().filter((f) => day3FoodIds.has(f.id));
-    const freshFoodById = new Map(freshDay3Foods.map((f) => [f.id, f]));
+    const freshManagedFoods = createDefaultFoodSpots().filter((f) => managedFoodIds.has(f.id));
+    const freshFoodById = new Map(freshManagedFoods.map((f) => [f.id, f]));
     setFoodSpots((prev) => {
       const updated = prev.map((spot) => {
         const fresh = freshFoodById.get(spot.id);
         if (!fresh) return spot;
         return {
           ...spot,
+          name: fresh.name,
           tags: fresh.tags,
           notes: fresh.notes,
-          status: spot.status === 'visited' ? ('visited' as const) : ('scheduled' as const),
-          scheduledDayId: 'day-3',
+          mapsUrl: fresh.mapsUrl ?? spot.mapsUrl,
+          status: spot.status === 'visited' ? ('visited' as const) : fresh.status,
+          scheduledDayId: fresh.scheduledDayId ?? spot.scheduledDayId,
         };
       });
       const existingIds = new Set(updated.map((s) => s.id));
-      const additions = freshDay3Foods.filter((f) => !existingIds.has(f.id));
+      const additions = freshManagedFoods.filter((f) => !existingIds.has(f.id));
       return [...updated, ...additions];
     });
 
