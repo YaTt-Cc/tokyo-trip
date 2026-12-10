@@ -486,7 +486,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           mapsUrl:
             'https://www.google.com/maps/place/Jigokudani+Monkey+Park/data=!4m2!3m1!1s0x601df3ec4ca220cf:0xf64d8b73ef8dd61f',
           coords: { lat: 36.7326, lon: 138.4622 },
-          notes: '✅ 已買 Webket 電子飛（2026/12/14 成人 ×2）：00480-2026-1210-8100-2590-0018 / 00480-2026-1210-8100-2590-0025 · https://webket.jp/pc/member/history?fc=00480&ac=8001（先下載 QR 存相簿！）。飯山巴免預約落車感應信用卡／現金 ¥1,400（勿排錯 4 號站牌；萬一滿座 Plan B：站外搭的士 ~30 分或返長野）。回程 Flexible：隨時搭當地巴（¥200–390）去湯田中轉長野電鐵（¥1,760 特急，未用得 Suica）返市區！',
+          notes: '✅ 已買 Webket 電子飛（2026/12/14 成人 ×2）：00480-2026-1210-8100-2590-0018 / 00480-2026-1210-8100-2590-0025 · 取票：https://webket.jp/pc/member/history?fc=00480&ac=8001（先下載 QR 存相簿！）。\n【去程】飯山站 2 號站牌 10:15 急行巴免預約，落車感應信用卡／現金 ¥1,400（時刻表：https://www.nagadenbus.co.jp/express/nozawa/ ；勿排錯 4 號站牌）。\n【去程 Backup Plan（萬一滿座／趕唔切 09:32）】Plan B1：飯山站外直接搭的士去雪猴公園（~30 分鐘，約 ¥7,500–8,500 兩人攤分最快）；Plan B2：搭免費北陸新幹線 11 分鐘返長野站，落善光寺口 B1 搭長野電鐵特急（¥1,760，未支援 Suica）到湯田中轉當地巴士（15 分鐘，¥200–390）。\n【回程 Flexible】睇完雪猴隨時搭當地巴（¥200–390）去湯田中轉長野電鐵，於「権堂駅（特急）」或「善光寺下駅（普通）」落車直行善光寺！',
         },
         {
           id: 'd4-3',
