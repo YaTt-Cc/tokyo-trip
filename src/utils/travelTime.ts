@@ -42,9 +42,13 @@ const KNOWN_JAPAN_COORDS: { pattern: RegExp; point: GeoPoint; label: string }[] 
   { pattern: /磯一|perry\s*road|下田/i, point: { lat: 34.6754, lon: 138.9437 }, label: '下田' },
 
   // Nagano, Snow Monkeys & Kusatsu
-  { pattern: /地獄谷|野猿|雪猴|monkey\s*park|猿座|山之內|山ノ内/i, point: { lat: 36.7326, lon: 138.4622 }, label: '地獄谷野猿公苑' },
+  { pattern: /地獄谷|野猿|雪猴|monkey\s*park|猿座|enza\s*cafe|山之內|山ノ内/i, point: { lat: 36.7326, lon: 138.4622 }, label: '地獄谷野猿公苑' },
   { pattern: /鏡池|戶隱|戸隠|togakushi|kagami/i, point: { lat: 36.7435, lon: 138.0752 }, label: '戶隱・鏡池' },
-  { pattern: /知豪|チサン|長野站|長野駅|nagano/i, point: { lat: 36.6431, lon: 138.1887 }, label: '長野站' },
+  { pattern: /城山公園/i, point: { lat: 36.6634, lon: 138.1924 }, label: '城山公園' },
+  { pattern: /善光寺.*本堂|善光寺|zenkoji/i, point: { lat: 36.6617, lon: 138.1877 }, label: '善光寺' },
+  { pattern: /パティオ大門|仲見世|善光寺表參道|善光寺表参道|八幡屋|beni-beni/i, point: { lat: 36.6567, lon: 138.1879 }, label: '善光寺表參道' },
+  { pattern: /知豪|チサン/i, point: { lat: 36.6458, lon: 138.1862 }, label: '長野知豪酒店' },
+  { pattern: /midori\s*長野|明治亭.*長野|草笛|長野站|長野駅|nagano/i, point: { lat: 36.6431, lon: 138.1887 }, label: '長野站' },
   { pattern: /草津|湯畑|熱乃湯|futabaya|ふたばや|kusatsu|yubatake/i, point: { lat: 36.6207, lon: 138.5961 }, label: '草津溫泉・湯畑' },
 
   // Mt. Fuji / Kawaguchiko (optional pocket spots)

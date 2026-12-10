@@ -191,28 +191,17 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
     const freshAllDays = createConfirmedTokyoDays();
     const freshById = new Map(
       freshAllDays
-        .filter((d) => d.id === 'day-1' || d.id === 'day-2' || d.id === 'day-3')
+        .filter(
+          (d) =>
+            d.id === 'day-1' || d.id === 'day-2' || d.id === 'day-3' || d.id === 'day-4'
+        )
         .map((d) => [d.id, d])
     );
-    const freshD4Monkey = freshAllDays
-      .find((d) => d.id === 'day-4')
-      ?.items.find((item) => item.id === 'd4-2');
 
     setDays((prev) =>
       prev.map((day) => {
         const fresh = freshById.get(day.id);
-        if (fresh) return { ...day, items: fresh.items };
-        if (day.id === 'day-4' && freshD4Monkey) {
-          return {
-            ...day,
-            items: day.items.map((item) =>
-              item.id === 'd4-2'
-                ? { ...item, title: freshD4Monkey.title, notes: freshD4Monkey.notes }
-                : item
-            ),
-          };
-        }
-        return day;
+        return fresh ? { ...day, items: fresh.items } : day;
       })
     );
 
@@ -279,7 +268,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
     setConfirmUpdateDay1(false);
     setErrorMsg(null);
     setFeedback(
-      '已套用最新 Day 1–3 行程、輕井澤美食與 24h 行李指引並同步雲端（Day 4–7、公數、預算、手信與現有 Locker 紀錄全部保留）！'
+      '已套用最新 Day 1–4 行程、輕井澤美食、雪猴門票與 24h 行李指引並同步雲端（Day 5–7、公數、預算、手信與現有 Locker 紀錄全部保留）！'
     );
   };
 
@@ -622,7 +611,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
                 onClick={handleApplyDay1Only}
               >
                 <RotateCcw size={15} strokeWidth={1.75} />
-                {confirmUpdateDay1 ? '再按一次確認更新 Day 1–3' : '只更新 Day 1–3 最新行程'}
+                {confirmUpdateDay1 ? '再按一次確認更新 Day 1–4' : '只更新 Day 1–4 最新行程'}
               </button>
 
               <button
