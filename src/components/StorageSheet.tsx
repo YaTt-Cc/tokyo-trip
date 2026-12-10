@@ -18,6 +18,8 @@ import {
 import { useTrip } from '../context/TripContext';
 import { useEscapeClose } from '../hooks/useEscapeClose';
 import { createConfirmedTokyoDays } from '../data/defaultTrip';
+import { createDefaultFoodSpots, createDefaultTodos } from '../data/csvTripSeeds';
+import { createDefaultLuggageData } from '../utils/luggage';
 import {
   buildShareableTripUrl,
   parseFirebaseConfigInput,
@@ -44,6 +46,9 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
     activeTravelerId,
     setActiveTravelerId,
     setDays,
+    setFoodSpots,
+    setTodos,
+    setLuggage,
     updateMeta,
     exportBackupJson,
     importBackupJson,
@@ -194,10 +199,67 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
         return fresh ? { ...day, items: fresh.items } : day;
       })
     );
+
+    // Safely merge Day 3 Karuizawa food picks without overwriting user-added spots
+    const day3FoodIds = new Set([
+      'food-csv-osobar',
+      'food-csv-tsurutontan',
+      'food-csv-sawamura-karuizawa',
+      'food-d3-kawakamian',
+      'food-d3-maruyama',
+      'food-d3-sonmin',
+    ]);
+    const freshDay3Foods = createDefaultFoodSpots().filter((f) => day3FoodIds.has(f.id));
+    const freshFoodById = new Map(freshDay3Foods.map((f) => [f.id, f]));
+    setFoodSpots((prev) => {
+      const updated = prev.map((spot) => {
+        const fresh = freshFoodById.get(spot.id);
+        if (!fresh) return spot;
+        return {
+          ...spot,
+          tags: fresh.tags,
+          notes: fresh.notes,
+          status: spot.status === 'visited' ? ('visited' as const) : ('scheduled' as const),
+          scheduledDayId: 'day-3',
+        };
+      });
+      const existingIds = new Set(updated.map((s) => s.id));
+      const additions = freshDay3Foods.filter((f) => !existingIds.has(f.id));
+      return [...updated, ...additions];
+    });
+
+    // Safely merge JR Pass & Karuizawa Highland Church booking todos
+    const freshTodos = createDefaultTodos();
+    const freshJrPass = freshTodos.find((t) => t.id === 'todo-jrpass');
+    const freshChurch = freshTodos.find((t) => t.id === 'todo-karuizawa-church');
+    setTodos((prev) => {
+      const next = prev.map((t) =>
+        t.id === 'todo-jrpass' && freshJrPass
+          ? { ...t, title: freshJrPass.title, notes: freshJrPass.notes }
+          : t
+      );
+      if (freshChurch && !next.some((t) => t.id === freshChurch.id)) {
+        next.unshift(freshChurch);
+      }
+      return next;
+    });
+
+    // Refresh Day 3 24h locker guide while keeping active locker memo intact
+    const freshDay3Luggage = createDefaultLuggageData().dayPlans['day-3'];
+    if (freshDay3Luggage) {
+      setLuggage((prev) => ({
+        ...prev,
+        dayPlans: {
+          ...prev.dayPlans,
+          'day-3': freshDay3Luggage,
+        },
+      }));
+    }
+
     setConfirmUpdateDay1(false);
     setErrorMsg(null);
     setFeedback(
-      '已套用最新 Day 1–3 行程並同步上雲端（Day 4–7、公數、預算、美食、手信、待辦與行李紀錄全部保留）！'
+      '已套用最新 Day 1–3 行程、輕井澤美食與 24h 行李指引並同步雲端（Day 4–7、公數、預算、手信與現有 Locker 紀錄全部保留）！'
     );
   };
 
