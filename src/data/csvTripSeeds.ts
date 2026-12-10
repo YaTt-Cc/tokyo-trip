@@ -872,15 +872,6 @@ export function createDefaultTodos(): TodoItem[] {
       notes: '官網 candle.karuizawachurch.org（活動 19:30–21:30；週末可能須事前登錄或抽選）',
     },
     {
-      id: 'todo-shibuya-sky',
-      title: '確認 Day 6（12/16）SHIBUYA SKY 日落飛（無飛用後備：代官山蔦屋書店）',
-      stage: 'booking',
-      assignee: 'both',
-      dueDate: '2026-12-13',
-      done: false,
-      notes: '12/16 日落約 16:28；SHIBUYA SKY 只限入場時間不限逗留時間，若無飛直接去中目黑旁代官山蔦屋書店 T-Site＋多啲時間掃街',
-    },
-    {
       id: 'todo-esim',
       title: '買定日本 eSIM／開通漫遊＋增值 Apple Pay Suica',
       stage: 'before',

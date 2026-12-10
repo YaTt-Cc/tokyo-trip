@@ -257,23 +257,21 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       return [...updated, ...additions];
     });
 
-    // Safely merge JR Pass, Karuizawa Highland Church, Shibuya Sky & Snow Monkey Webket ticket todos
+    // Safely merge JR Pass, Karuizawa Highland Church & Snow Monkey Webket ticket todos
     const freshTodos = createDefaultTodos();
     const freshJrPass = freshTodos.find((t) => t.id === 'todo-jrpass');
     const freshChurch = freshTodos.find((t) => t.id === 'todo-karuizawa-church');
-    const freshShibuyaSky = freshTodos.find((t) => t.id === 'todo-shibuya-sky');
     const freshMonkeyTicket = freshTodos.find((t) => t.id === 'todo-snow-monkey-ticket');
     setTodos((prev) => {
-      const next = prev.map((t) =>
-        t.id === 'todo-jrpass' && freshJrPass
-          ? { ...t, title: freshJrPass.title, notes: freshJrPass.notes }
-          : t
-      );
+      const next = prev
+        .filter((t) => t.id !== 'todo-shibuya-sky')
+        .map((t) =>
+          t.id === 'todo-jrpass' && freshJrPass
+            ? { ...t, title: freshJrPass.title, notes: freshJrPass.notes }
+            : t
+        );
       if (freshMonkeyTicket && !next.some((t) => t.id === freshMonkeyTicket.id)) {
         next.push(freshMonkeyTicket);
-      }
-      if (freshShibuyaSky && !next.some((t) => t.id === freshShibuyaSky.id)) {
-        next.unshift(freshShibuyaSky);
       }
       if (freshChurch && !next.some((t) => t.id === freshChurch.id)) {
         next.unshift(freshChurch);
