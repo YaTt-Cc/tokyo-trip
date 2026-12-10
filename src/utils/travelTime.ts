@@ -49,7 +49,9 @@ const KNOWN_JAPAN_COORDS: { pattern: RegExp; point: GeoPoint; label: string }[] 
   { pattern: /パティオ大門|仲見世|善光寺表參道|善光寺表参道|八幡屋|beni-beni/i, point: { lat: 36.6567, lon: 138.1879 }, label: '善光寺表參道' },
   { pattern: /知豪|チサン/i, point: { lat: 36.6458, lon: 138.1862 }, label: '長野知豪酒店' },
   { pattern: /midori\s*長野|明治亭.*長野|草笛|長野站|長野駅|nagano/i, point: { lat: 36.6431, lon: 138.1887 }, label: '長野站' },
-  { pattern: /草津|湯畑|熱乃湯|futabaya|ふたばや|kusatsu|yubatake/i, point: { lat: 36.6207, lon: 138.5961 }, label: '草津溫泉・湯畑' },
+  { pattern: /西之河原|西の河原/i, point: { lat: 36.6231, lon: 138.5897 }, label: '西之河原公園' },
+  { pattern: /草津.*巴士|草津温泉バスターミナル/i, point: { lat: 36.6219, lon: 138.5985 }, label: '草津巴士總站' },
+  { pattern: /草津|湯畑|熱乃湯|futabaya|ふたばや|kusatsu|yubatake|裏草津|光泉寺|やきとり静|三國家|柏香亭/i, point: { lat: 36.6207, lon: 138.5961 }, label: '草津溫泉・湯畑' },
 
   // Mt. Fuji / Kawaguchiko (optional pocket spots)
   { pattern: /河口湖|kawaguchi|富士山|fuji/i, point: { lat: 35.5015, lon: 138.7689 }, label: '河口湖' },
