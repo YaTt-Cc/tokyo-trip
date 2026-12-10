@@ -197,7 +197,8 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
             d.id === 'day-2' ||
             d.id === 'day-3' ||
             d.id === 'day-4' ||
-            d.id === 'day-5'
+            d.id === 'day-5' ||
+            d.id === 'day-6'
         )
         .map((d) => [d.id, d])
     );
@@ -209,7 +210,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       })
     );
 
-    // Safely merge Day 3 Karuizawa, Day 4 Nagano & Day 5 Kusatsu food picks without overwriting user-added spots
+    // Safely merge Day 3 Karuizawa, Day 4 Nagano, Day 5 Kusatsu & Day 6 Tokyo food picks without overwriting user-added spots
     const managedFoodIds = new Set([
       'food-csv-osobar',
       'food-csv-tsurutontan',
@@ -231,6 +232,9 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       'food-d5-pudding',
       'food-d5-tamago',
       'food-d5-yakitori-shizu',
+      'food-csv-viron',
+      'food-d6-starbucks-roastery',
+      'food-d6-im-donut',
     ]);
     const freshManagedFoods = createDefaultFoodSpots().filter((f) => managedFoodIds.has(f.id));
     const freshFoodById = new Map(freshManagedFoods.map((f) => [f.id, f]));
@@ -253,10 +257,11 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       return [...updated, ...additions];
     });
 
-    // Safely merge JR Pass, Karuizawa Highland Church & Snow Monkey Webket ticket todos
+    // Safely merge JR Pass, Karuizawa Highland Church, Shibuya Sky & Snow Monkey Webket ticket todos
     const freshTodos = createDefaultTodos();
     const freshJrPass = freshTodos.find((t) => t.id === 'todo-jrpass');
     const freshChurch = freshTodos.find((t) => t.id === 'todo-karuizawa-church');
+    const freshShibuyaSky = freshTodos.find((t) => t.id === 'todo-shibuya-sky');
     const freshMonkeyTicket = freshTodos.find((t) => t.id === 'todo-snow-monkey-ticket');
     setTodos((prev) => {
       const next = prev.map((t) =>
@@ -266,6 +271,9 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       );
       if (freshMonkeyTicket && !next.some((t) => t.id === freshMonkeyTicket.id)) {
         next.push(freshMonkeyTicket);
+      }
+      if (freshShibuyaSky && !next.some((t) => t.id === freshShibuyaSky.id)) {
+        next.unshift(freshShibuyaSky);
       }
       if (freshChurch && !next.some((t) => t.id === freshChurch.id)) {
         next.unshift(freshChurch);
@@ -288,7 +296,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
     setConfirmUpdateDay1(false);
     setErrorMsg(null);
     setFeedback(
-      '已套用最新 Day 1–5 行程、輕井澤／長野／草津美食、雪猴門票與行李指引並同步雲端（Day 6–7、公數、預算、手信與現有 Locker 紀錄全部保留）！'
+      '已套用最新 Day 1–6 行程、美食、門票與行李指引並同步雲端（Day 7、公數、預算、手信與現有 Locker 紀錄全部保留）！'
     );
   };
 
@@ -631,7 +639,7 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
                 onClick={handleApplyDay1Only}
               >
                 <RotateCcw size={15} strokeWidth={1.75} />
-                {confirmUpdateDay1 ? '再按一次確認更新 Day 1–5' : '只更新 Day 1–5 最新行程'}
+                {confirmUpdateDay1 ? '再按一次確認更新 Day 1–6' : '只更新 Day 1–6 最新行程'}
               </button>
 
               <button
