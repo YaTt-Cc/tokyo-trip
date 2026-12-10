@@ -717,6 +717,15 @@ export function createDefaultTodos(): TodoItem[] {
       notes: '帶兩人護照正本＋Trip.com QR Code（啟用日揀 12/12–12/16），並領取 E30449（3 號車 5A/5B）及順手劃 Day 3–4 新幹線指定席',
     },
     {
+      id: 'todo-snow-monkey-ticket',
+      title: 'Day 4 入場出示地獄谷雪猴公園 Webket 電子門票 QR（已買 2 張）',
+      stage: 'during',
+      assignee: 'both',
+      dueDate: '2026-12-14',
+      done: false,
+      notes: '2026/12/14 一般大人 ×2 · ID：00480-2026-1210-8100-2590-0018 / 00480-2026-1210-8100-2590-0025 · 連結：https://webket.jp/pc/member/history?fc=00480&ac=8001（記得先按「QRコードをダウンロード」存手機相簿！）',
+    },
+    {
       id: 'todo-meteor',
       title: 'Day 4 晚喺長野睇雙子座流星雨極大期',
       stage: 'during',

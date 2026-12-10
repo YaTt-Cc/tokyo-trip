@@ -474,7 +474,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           id: 'd4-2',
           time: '10:30',
           endTime: '14:00',
-          title: '地獄谷野猿公苑（雪猴浸溫泉）',
+          title: '地獄谷野猿公苑（雪猴浸溫泉 · 已買電子飛）',
           jpName: '地獄谷野猿公苑',
           area: '山之內町',
           category: 'sightseeing',
@@ -482,7 +482,7 @@ export function createConfirmedTokyoDays(): DayPlan[] {
           mapsQuery: 'Jigokudani Monkey Park',
           mapsUrl:
             'https://www.google.com/maps/place/Jigokudani+Monkey+Park/data=!4m2!3m1!1s0x601df3ec4ca220cf:0xf64d8b73ef8dd61f',
-          notes: '冬季開放 09:00–16:00；山路有雪必著防滑鞋；睇完可去入口雪猴 Cafe 暖身',
+          notes: '✅ 已買 Webket 電子入苑券（2026/12/14 一般大人 ×2）：ID 00480-2026-1210-8100-2590-0018 / 00480-2026-1210-8100-2590-0025 · 取票：https://webket.jp/pc/member/history?fc=00480&ac=8001（建議先下載 QR 到手機相簿，山區訊號弱；已買飛唔使再買 Snow Monkey Pass！冬季開放 09:00–16:00，山路結冰必著防滑鞋）',
         },
         {
           id: 'd4-3',

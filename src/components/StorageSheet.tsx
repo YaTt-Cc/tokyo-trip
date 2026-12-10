@@ -188,15 +188,31 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       setConfirmUpdateDay1(true);
       return;
     }
+    const freshAllDays = createConfirmedTokyoDays();
     const freshById = new Map(
-      createConfirmedTokyoDays()
+      freshAllDays
         .filter((d) => d.id === 'day-1' || d.id === 'day-2' || d.id === 'day-3')
         .map((d) => [d.id, d])
     );
+    const freshD4Monkey = freshAllDays
+      .find((d) => d.id === 'day-4')
+      ?.items.find((item) => item.id === 'd4-2');
+
     setDays((prev) =>
       prev.map((day) => {
         const fresh = freshById.get(day.id);
-        return fresh ? { ...day, items: fresh.items } : day;
+        if (fresh) return { ...day, items: fresh.items };
+        if (day.id === 'day-4' && freshD4Monkey) {
+          return {
+            ...day,
+            items: day.items.map((item) =>
+              item.id === 'd4-2'
+                ? { ...item, title: freshD4Monkey.title, notes: freshD4Monkey.notes }
+                : item
+            ),
+          };
+        }
+        return day;
       })
     );
 
@@ -228,16 +244,20 @@ export function StorageSheet({ open, onClose }: StorageSheetProps) {
       return [...updated, ...additions];
     });
 
-    // Safely merge JR Pass & Karuizawa Highland Church booking todos
+    // Safely merge JR Pass, Karuizawa Highland Church & Snow Monkey Webket ticket todos
     const freshTodos = createDefaultTodos();
     const freshJrPass = freshTodos.find((t) => t.id === 'todo-jrpass');
     const freshChurch = freshTodos.find((t) => t.id === 'todo-karuizawa-church');
+    const freshMonkeyTicket = freshTodos.find((t) => t.id === 'todo-snow-monkey-ticket');
     setTodos((prev) => {
       const next = prev.map((t) =>
         t.id === 'todo-jrpass' && freshJrPass
           ? { ...t, title: freshJrPass.title, notes: freshJrPass.notes }
           : t
       );
+      if (freshMonkeyTicket && !next.some((t) => t.id === freshMonkeyTicket.id)) {
+        next.push(freshMonkeyTicket);
+      }
       if (freshChurch && !next.some((t) => t.id === freshChurch.id)) {
         next.unshift(freshChurch);
       }
